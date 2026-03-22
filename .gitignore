@@ -1,0 +1,12 @@
+public/node_modules/
+public/PlantVillage_Split/
+public/PlantDoc-Dataset/
+
+*.csv
+*.pkl
+*.h5
+public/__pycache__/
+public/plant_vit_final/
+*.zip
+*.bin
+*.safetensors

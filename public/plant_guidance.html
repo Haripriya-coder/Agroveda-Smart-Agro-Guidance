@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>🌾Agro Veda: Smart Agro Guidance</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green-dark: #1b5e20;
+  --green-mid: #2e7d32;
+  --green-light: #a5d6a7;
+  --cream: #f9f6f0;
+  --text: #1a1a1a;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  background: transparent;
+  color: var(--text);
+}
+
+/* ===== Background ===== */
+.page-bg {
+  position: fixed; top: 0; left: 0;
+  width: 100%; height: 100%;
+  background-image: url("https://i.pinimg.com/1200x/ec/e2/cb/ece2cb6e19f44a18df1178a1e83b35ce.jpg");
+  background-size: cover; background-position: center;
+  opacity: 0.80; z-index: -1;
+}
+
+/* ===== Navbar ===== */
+.custom-navbar {
+  background: rgba(255,255,255,0.88);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(0,0,0,0.08);
+}
+.custom-navbar .navbar-brand {
+  font-family: 'Playfair Display', serif;
+  color: var(--green-dark) !important;
+  font-size: 1.4rem;
+}
+
+/* ===== Page Content ===== */
+.page-content {
+  position: relative; z-index: 1;
+  padding-top: 90px; padding-bottom: 40px;
+}
+
+/* ===== Hero ===== */
+.hero-section {
+  max-width: 860px;
+  padding: 50px 40px;
+  margin: 0 auto 50px;
+  background: rgba(255,255,255,0.28);
+  backdrop-filter: blur(16px);
+  border-radius: 28px;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.22);
+  border: 1px solid rgba(255,255,255,0.5);
+  text-align: center;
+}
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  color: var(--green-dark);
+}
+.hero-subtitle {
+  font-size: 1.05rem;
+  margin-top: 12px;
+  color: #2e2e2e;
+  line-height: 1.7;
+}
+
+/* ===== Category Section ===== */
+.category-section {
+  padding: 10px 0 40px;
+  position: relative; z-index: 1;
+}
+.category-section h2 {
+  text-align: center;
+  font-family: 'Playfair Display', serif;
+  font-size: 1.8rem;
+  color: var(--green-dark);
+  margin-bottom: 30px;
+  text-shadow: 0 1px 4px rgba(255,255,255,0.6);
+}
+
+/* ===== Category Card ===== */
+.category-card {
+  position: relative;
+  height: 300px;
+  border-radius: 22px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+
+}
+.category-card img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+.category-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.78), rgba(0,0,0,0.1));
+  display: flex; align-items: flex-end;
+  justify-content: center; padding-bottom: 28px;
+  flex-direction: column; align-items: center;
+}
+.category-overlay h3 {
+  color: #fff;
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  letter-spacing: 1px;
+}
+.category-card:hover img { transform: scale(1.1); }
+.category-card:hover { transform: translateY(-8px); box-shadow: 0 20px 50px rgba(0,0,0,0.35); }
+
+/* ===== List Section ===== */
+.veg-list-section {
+  padding: 50px 20px;
+  position: relative; z-index: 2;
+  display: none;
+}
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.6rem;
+  color: var(--green-dark);
+  text-align: center;
+  margin-bottom: 30px;
+  text-shadow: 0 1px 4px rgba(255,255,255,0.7);
+}
+.veg-scroll {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 48px;
+  padding: 10px 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.veg-item {
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.35s ease;
+}
+.veg-item img {
+  width: 150px; height: 150px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid white;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  transition: box-shadow 0.3s;
+}
+.veg-item p {
+  margin-top: 10px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+}
+.veg-item:hover { transform: scale(1.1); }
+.veg-item:hover img { box-shadow: 0 12px 30px rgba(0,0,0,0.35); }
+
+/* ===== Modal Styles ===== */
+.modal-content { border-radius: 20px; overflow: hidden; }
+.modal-header {
+  background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+  color: #fff;
+  border-bottom: none;
+}
+.modal-header .modal-title { font-family: 'Playfair Display', serif; font-size: 1.4rem; }
+.modal-header .btn-close { filter: invert(1); }
+.modal-body { background: var(--cream); padding: 28px; }
+.modal-body h5 {
+  color: var(--green-dark);
+  font-weight: 700;
+  margin-top: 20px;
+  margin-bottom: 6px;
+  border-left: 4px solid var(--green-light);
+  padding-left: 10px;
+}
+.modal-body h5:first-child { margin-top: 0; }
+.modal-body p, .modal-body li { color: #333; line-height: 1.7; }
+.modal-body ul { padding-left: 20px; }
+
+/* Language buttons */
+.lang-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.lang-bar .btn { border-radius: 30px; font-size: 0.85rem; font-weight: 600; }
+.btn-voice {
+  border-radius: 30px !important;
+  font-size: 0.85rem !important;
+  font-weight: 600 !important;
+  background: var(--green-dark) !important;
+  color: #fff !important;
+  border: none !important;
+  display: flex; align-items: center; gap: 6px;
+}
+.btn-voice:hover { background: var(--green-mid) !important; }
+.lang-bar .voice-note {
+  font-size: 0.78rem;
+  color: #555;
+  margin-left: 4px;
+  font-style: italic;
+}
+.btn-stop {
+  border-radius: 30px !important;
+  font-size: 0.85rem !important;
+  font-weight: 600 !important;
+  background: #c62828 !important;
+  color: #fff !important;
+  border: none !important;
+}
+
+@media (max-width: 576px) {
+  .veg-scroll { grid-template-columns: repeat(2, 1fr); }
+  .category-card { height: 200px; }
+  .hero-section { padding: 30px 20px; }
+}
+</style>
+</head>
+<body>
+   <!-- 🌾 Background Layer -->
+  <div class="page-bg"></div>
+<!-- 🌱 Navigation -->
+<nav class="navbar navbar-expand-lg fixed-top custom-navbar">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="#">🌾Agroveda</a></a>
+    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto gap-3">
+        <li><a class="nav-link" href="/">Home</a></li>
+        <li><a class="nav-link" href="/plant_guidance">Plant Guidance</a></li>
+        <li><a class="nav-link" href="/schemes">Schemes</a></li>
+        <li><a class="nav-link" href="/disease_detection">Disease Detection</a></li>
+        <li><a class="nav-link" href="/weather">Weather</a></li>
+        <li><a class="btn btn-success px-4" href="/login">Login</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="page-content">
+  <div class="hero-section">
+    <h1 class="hero-title">🌿Smart Crop Guidance</h1>
+    <p class="hero-subtitle">Choose the right crop, understand growth stages, and farm smarter with AI-powered guidance. Available in English & Tamil.</p>
+  </div>
+
+  <!-- Category Section -->
+  <section class="category-section">
+    <div class="container">
+      <h2>Select a Category</h2>
+      <div class="row g-4 justify-content-center">
+        <div class="col-md-3 col-6">
+          <div class="category-card" onclick="openCategory('crops')">
+            <img src="https://i.pinimg.com/736x/80/71/02/807102da9615d56de02ab98285fec564.jpg" alt="Crops">
+            <div class="category-overlay"><h3>🌾 Crops</h3></div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="category-card" onclick="openCategory('vegetables')">
+            <img src="https://i.pinimg.com/1200x/c0/5e/d7/c05ed7ac3fe5e166abcb578dd3169f80.jpg" alt="Vegetables">
+            <div class="category-overlay"><h3>🥦 Vegetables</h3></div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="category-card" onclick="openCategory('fruits')">
+            <img src="https://i.pinimg.com/736x/88/44/60/8844605ca6814eb08e80ae01cd9c5ef3.jpg" alt="Fruits">
+            <div class="category-overlay"><h3>🍎 Fruits</h3></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CROPS LIST -->
+  <section id="crops-list" class="veg-list-section">
+    <h3 class="section-title">🌾Crops</h3>
+    <div class="veg-scroll">
+      <div class="veg-item" onclick="openModal('riceModal')"><img src="https://i.pinimg.com/736x/2a/f1/ca/2af1ca425d304f759b406659f92cf6f2.jpg"><p>Rice</p></div>
+      <div class="veg-item" onclick="openModal('wheatModal')"><img src="https://i.pinimg.com/1200x/cd/13/b9/cd13b98dfb9527f0d85b206fbbaebe28.jpg"><p>Wheat</p></div>
+      <div class="veg-item" onclick="openModal('maizeModal')"><img src="https://i.pinimg.com/736x/f1/5e/83/f15e832bcaf9c3233dd14aa61c28368a.jpg"><p>Maize</p></div>
+      <div class="veg-item" onclick="openModal('cottonModal')"><img src="https://i.pinimg.com/1200x/75/41/68/75416800b1d3c4dd9202e72f5ec8eaca.jpg"><p>Cotton</p></div>
+      <div class="veg-item" onclick="openModal('soyabeanModal')"><img src="https://i.pinimg.com/1200x/33/c1/56/33c156da7765d8f841ceaf75d214adb7.jpg"><p>Soyabean</p></div>
+      <div class="veg-item" onclick="openModal('groundnutModal')"><img src="https://i.pinimg.com/736x/d5/38/7a/d5387a52e38e616b42e078278c60ecd2.jpg"><p>Groundnut</p></div>
+      <div class="veg-item" onclick="openModal('ragiModal')"><img src="https://i.pinimg.com/736x/35/4b/5a/354b5a11edbbc3337081f47ff0de1cb3.jpg"><p>Ragi</p></div>
+      <div class="veg-item" onclick="openModal('sugarcaneModal')"><img src="https://i.pinimg.com/736x/a8/59/64/a85964c1212e8d8039486663c5d5129a.jpg"><p>Sugarcane</p></div>
+      <div class="veg-item" onclick="openModal('turmericModal')"><img src="https://i.pinimg.com/736x/7d/8d/a4/7d8da4a55ffe616d6918aa9f9a357759.jpg"><p>Turmeric</p></div>
+      <div class="veg-item" onclick="openModal('gingerModal')"><img src="https://i.pinimg.com/736x/e5/01/65/e5016590f234af60811ece4e2a792f67.jpg"><p>Ginger</p></div>
+    </div>
+  </section>
+
+  <!-- VEGETABLES LIST -->
+  <section id="vegetables-list" class="veg-list-section">
+    <h3 class="section-title">🥦 Vegetables</h3>
+    <div class="veg-scroll">
+      <div class="veg-item" onclick="openModal('potatoModal')"><img src="https://i.pinimg.com/736x/53/f4/0c/53f40c90c5a909a3218500c355919233.jpg"><p>Potato</p></div>
+      <div class="veg-item" onclick="openModal('tomatoModal')"><img src="https://i.pinimg.com/736x/33/eb/a5/33eba579d76a096f19e4e20630daeb28.jpg"><p>Tomato</p></div>
+      <div class="veg-item" onclick="openModal('onionModal')"><img src="https://i.pinimg.com/1200x/a6/c8/d6/a6c8d605180d8c2d2ead13491a5343cf.jpg"><p>Onion</p></div>
+      <div class="veg-item" onclick="openModal('brinjalModal')"><img src="https://i.pinimg.com/1200x/e4/e5/3d/e4e53d7954350b6c75e8274e12281c51.jpg"><p>Brinjal</p></div>
+      <div class="veg-item" onclick="openModal('carrotModal')"><img src="https://i.pinimg.com/736x/4a/cc/5f/4acc5f804f89cd17ef7efe9d87c2e37b.jpg"><p>Carrot</p></div>
+      <div class="veg-item" onclick="openModal('cabbageModal')"><img src="https://i.pinimg.com/1200x/c0/f0/b2/c0f0b28cfb26c75fffa75508520dab79.jpg"><p>Cabbage</p></div>
+      <div class="veg-item" onclick="openModal('chillyModal')"><img src="https://i.pinimg.com/736x/0f/55/2e/0f552ea39f57ffa11cb1b0a052b37311.jpg"><p>Chilly</p></div>
+      <div class="veg-item" onclick="openModal('radishModal')"><img src="https://i.pinimg.com/736x/56/58/14/5658140614980f02d2e63fe9025b1375.jpg"><p>Radish</p></div>
+      <div class="veg-item" onclick="openModal('pumpkinModal')"><img src="https://i.pinimg.com/1200x/b9/fd/ca/b9fdcad092df313d34a31a2e990a4c4f.jpg"><p>Pumpkin</p></div>
+    </div>
+  </section>
+
+  <!-- FRUITS LIST -->
+  <section id="fruits-list" class="veg-list-section">
+    <h3 class="section-title">🍎 Fruits</h3>
+    <div class="veg-scroll">
+      <div class="veg-item" onclick="openModal('appleModal')"><img src="https://i.pinimg.com/736x/6c/d9/30/6cd9301bcea64124b7e68e24597e7b3a.jpg"><p>Apple</p></div>
+      <div class="veg-item" onclick="openModal('bananaModal')"><img src="https://i.pinimg.com/1200x/1c/16/62/1c1662f546cc85a1d77732c840ff9113.jpg"><p>Banana</p></div>
+      <div class="veg-item" onclick="openModal('mangoModal')"><img src="https://i.pinimg.com/736x/82/4b/6b/824b6b98774ccee5a7f2ba626141c1f4.jpg"><p>Mango</p></div>
+      <div class="veg-item" onclick="openModal('orangeModal')"><img src="https://i.pinimg.com/736x/7a/aa/a5/7aaaa545e00e8a434850e80b8910dd94.jpg"><p>Orange</p></div>
+      <div class="veg-item" onclick="openModal('grapesModal')"><img src="https://i.pinimg.com/736x/93/90/e6/9390e6cd144f89705ab95dcb0c60fb41.jpg"><p>Grapes</p></div>
+      <div class="veg-item" onclick="openModal('papayaModal')"><img src="https://i.pinimg.com/1200x/a2/f7/4e/a2f74ed4d7470defd102502df41ea2bc.jpg"><p>Papaya</p></div>
+      <div class="veg-item" onclick="openModal('lemonModal')"><img src="https://i.pinimg.com/736x/02/08/b1/0208b14b3bf806befce64a28df2c670e.jpg"><p>Lemon</p></div>
+      <div class="veg-item" onclick="openModal('strawberryModal')"><img src="https://i.pinimg.com/736x/2e/dd/e5/2edde51bf1093fb111181945aa234470.jpg"><p>Strawberry</p></div>
+      <div class="veg-item" onclick="openModal('guavaModal')"><img src="https://i.pinimg.com/1200x/6b/91/26/6b9126042d7c70e6d704891efa653bb0.jpg"><p>Guava</p></div>
+      <div class="veg-item" onclick="openModal('watermelonModal')"><img src="https://i.pinimg.com/1200x/f5/52/25/f5522551c5a750869e2453979df67264.jpg"><p>Watermelon</p></div>
+    </div>
+  </section>
+</section>
+
+<!-- ============================================================
+     MODALS (All items)
+     Structure: modal > modal-header, modal-body > lang-bar, [id]-en, [id]-ta
+============================================================ -->
+
+<!-- HELPER: reusable lang bar template (injected by JS) -->
+
+<!-- ======= CROPS ======= -->
+
+<!-- Rice -->
+<div class="modal fade" id="riceModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">🌾 Rice Cultivation Guide</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="lang-bar">
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('rice','en')">English</button>
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('rice','ta')">தமிழ்</button>
+          <button class="btn btn-sm btn-voice" onclick="speakContent('rice')"><i class="bi bi-volume-up-fill"></i> Listen</button>
+          <button class="btn btn-sm btn-stop" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> Stop</button>
+          <span class="voice-note"></span>
+        </div>
+        <div id="rice-en">
+          <h5>Introduction</h5><p>Rice is a staple cereal crop grown mainly in Asia. It is a primary food source for millions of people worldwide, rich in carbohydrates.</p>
+          <h5>Scientific Name</h5><p><i>Oryza sativa</i> — belongs to the Poaceae family.</p>
+          <h5>Climate Requirements</h5><p>Grows best in tropical and subtropical climates, temperatures 20–35 °C. Requires high humidity and abundant water supply as it is a semi-aquatic crop.</p>
+          <h5>Soil Type</h5><p>Prefers fertile, clayey loam soils that retain water well. Neutral to slightly acidic (pH 5.5–7.0).</p>
+          <h5>Plantation Season</h5><p>Usually sown during the monsoon season. Transplanting of seedlings is common in tropical regions. Spacing and water management are crucial.</p>
+        </div>
+        <div id="rice-ta" style="display:none">
+          <h5>அறிமுகம்</h5><p>அரிசி ஒரு முக்கிய தானிய வகை பயிர், பெரும்பாலும் ஆசியாவில் வளர்க்கப்படுகிறது. இது உலகில் மில்லியன் கணக்கான மக்கள் உணவுக்கு முக்கிய மூலதனம்.</p>
+          <h5>அறிவியல் பெயர்</h5><p><i>Oryza sativa</i> — பாசி குடும்பத்தைச் சேர்ந்தது.</p>
+          <h5>காலநிலை தேவைகள்</h5><p>வெப்பமண்டல மற்றும் உப-வெப்பமண்டல சூழலில் சிறந்த முறையில் வளரும். வெப்பநிலை 20–35 °C. அதிக ஈரப்பதம் மற்றும் போதுமான நீர் தேவை.</p>
+          <h5>மண் வகை</h5><p>ஊட்டச்சத்து நிறைந்த, நீரை நன்கு தக்கவைக்கும் களிமண் வகை விரும்புகிறது. pH 5.5–7.0.</p>
+          <h5>விதைத்தொடக்க காலம்</h5><p>பெரும்பாலும் மழைக்காலத்தில் விதைக்கப்படுகிறது. வெப்பமண்டல பகுதியில் செடிகளை மாற்றி விதைப்பது பொதுவாக செய்யப்படுகிறது.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Wheat -->
+<div class="modal fade" id="wheatModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">🌾 Wheat Cultivation Guide</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="lang-bar">
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('wheat','en')">English</button>
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('wheat','ta')">தமிழ்</button>
+          <button class="btn btn-sm btn-voice" onclick="speakContent('wheat')"><i class="bi bi-volume-up-fill"></i> Listen</button>
+          <button class="btn btn-sm btn-stop" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> Stop</button>
+          <span class="voice-note"></span>
+        </div>
+        <div id="wheat-en">
+          <h5>Introduction</h5><p>Wheat is one of the world's most important cereal crops, used to make bread, pasta, noodles, and other food products. It is rich in carbohydrates, proteins, fiber, and vitamins B and E.</p>
+          <h5>Scientific Name</h5><p><i>Triticum aestivum</i> — belongs to the Poaceae family.</p>
+          <h5>Climate Requirements</h5><p>Wheat is a cool-season crop. Ideal temperature is 10–25 °C during growing season. It requires cold winters and warm summers. Frost tolerance is moderate.</p>
+          <h5>Soil Type</h5><p>Grows best in well-drained loamy or clay loam soils. Ideal pH is 6.0–7.5. Good drainage and organic matter improve yield.</p>
+          <h5>Plantation Season</h5><p>Sown during Rabi (winter) season — typically October to December. Harvested in March–April. Direct seeding in rows is standard practice.</p>
+        </div>
+        <div id="wheat-ta" style="display:none">
+          <h5>அறிமுகம்</h5><p>கோதுமை உலகின் மிக முக்கியமான தானிய பயிர்களில் ஒன்று. ரொட்டி, பாஸ்தா, நூடுல்ஸ் தயாரிக்க பயன்படுகிறது. கார்போஹைட்ரேட்டுகள், புரதங்கள் மற்றும் நார்ச்சத்து நிறைந்தது.</p>
+          <h5>அறிவியல் பெயர்</h5><p><i>Triticum aestivum</i> — பாசி குடும்பத்தைச் சேர்ந்தது.</p>
+          <h5>காலநிலை தேவைகள்</h5><p>கோதுமை குளிர்கால பயிர். வளர்ச்சிக்கு சிறந்த வெப்பநிலை 10–25 °C. குளிர்ந்த குளிர்காலம் மற்றும் வெப்பமான கோடை தேவை.</p>
+          <h5>மண் வகை</h5><p>நன்கு வடிகட்டப்பட்ட சுருண்ட அல்லது களிமண் சுருண்ட மண்ணில் சிறப்பாக வளரும். pH 6.0–7.5.</p>
+          <h5>விதைத்தொடக்க காலம்</h5><p>ரபி (குளிர்கால) பருவத்தில் விதைக்கப்படுகிறது — அக்டோபர் முதல் டிசம்பர் வரை. மார்ச்–ஏப்ரலில் அறுவடை செய்யப்படுகிறது.</p>
+          <h5>பயன்கள்</h5><p>மாவு, ரொட்டி, பிஸ்கட், பாஸ்தா, நூடுல்ஸ் மற்றும் கால்நடை தீவனமாக பயன்படுகிறது.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Maize -->
+<div class="modal fade" id="maizeModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">🌽 Maize Cultivation Guide</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="lang-bar">
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('maize','en')">English</button>
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('maize','ta')">தமிழ்</button>
+          <button class="btn btn-sm btn-voice" onclick="speakContent('maize')"><i class="bi bi-volume-up-fill"></i> Listen</button>
+          <button class="btn btn-sm btn-stop" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> Stop</button>
+          <span class="voice-note"></span>
+        </div>
+        <div id="maize-en">
+          <h5>Introduction</h5><p>Maize (corn) is a versatile crop grown globally for food, animal feed, and industrial uses. It is rich in carbohydrates, vitamins, and minerals.</p>
+          <h5>Scientific Name</h5><p><i>Zea mays</i> — belongs to the Poaceae family.</p>
+          <h5>Climate Requirements</h5><p>Warm-season crop growing best at 21–27 °C. Requires full sunlight and moderate to high rainfall of 60–110 cm. Frost-sensitive.</p>
+          <h5>Soil Type</h5><p>Well-drained loamy soils with good organic matter. pH 6.0–7.5. Avoid waterlogging.</p>
+          <h5>Plantation Season</h5><p>Sown in Kharif (June–July) and Rabi (October–November) seasons. Seeds planted 3–5 cm deep with spacing of 60–75 cm between rows.</p>
+        </div>
+        <div id="maize-ta" style="display:none">
+          <h5>அறிமுகம்</h5><p>மக்காச்சோளம் உலகளாவிய பயிர், உணவு, கால்நடை தீவனம் மற்றும் தொழில்துறை பயன்பாட்டிற்காக வளர்க்கப்படுகிறது. கார்போஹைட்ரேட்டுகள் மற்றும் வைட்டமின்கள் நிறைந்தது.</p>
+          <h5>அறிவியல் பெயர்</h5><p><i>Zea mays</i> — பாசி குடும்பத்தைச் சேர்ந்தது.</p>
+          <h5>காலநிலை தேவைகள்</h5><p>வெப்பகால பயிர், 21–27 °C வெப்பநிலையில் சிறப்பாக வளரும். முழு சூரிய ஒளி மற்றும் மிதமான மழை தேவை.</p>
+          <h5>மண் வகை</h5><p>நன்கு வடிகட்டப்பட்ட சுருண்ட மண், pH 6.0–7.5. நீர் தேங்கும் நிலம் கூடாது.</p>
+          <h5>விதைத்தொடக்க காலம்</h5><p>கரிஃப் (ஜூன்–ஜூலை) மற்றும் ரபி (அக்டோபர்–நவம்பர்) பருவங்களில் விதைக்கப்படுகிறது.</p>
+          <h5>பயன்கள்</h5><p>உணவு, கால்நடை தீவனம், உயிரி எரிபொருள், மாவு மற்றும் சிரப் தயாரிப்பில் பயன்படுகிறது.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Cotton -->
+<div class="modal fade" id="cottonModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">🌸 Cotton Cultivation Guide</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="lang-bar">
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('cotton','en')">English</button>
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('cotton','ta')">தமிழ்</button>
+          <button class="btn btn-sm btn-voice" onclick="speakContent('cotton')"><i class="bi bi-volume-up-fill"></i> Listen</button>
+          <button class="btn btn-sm btn-stop" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> Stop</button>
+          <span class="voice-note"></span>
+        </div>
+        <div id="cotton-en">
+          <h5>Introduction</h5><p>Cotton is an important fibre crop grown for its soft, fluffy fibre used in textile manufacturing. It is also a source of cottonseed oil and cattle feed.</p>
+          <h5>Scientific Name</h5><p><i>Gossypium hirsutum</i> — belongs to the Malvaceae family.</p>
+          <h5>Climate Requirements</h5><p>Requires a warm, sunny climate with temperatures 21–30 °C. Needs a long frost-free season with moderate rainfall (60–100 cm). Dry weather during boll opening is important.</p>
+          <h5>Soil Type</h5><p>Grows well in deep, well-drained black cotton soils (vertisols) and loamy soils. pH 6.0–8.0. Good moisture retention is essential.</p>
+          <h5>Plantation Season</h5><p>Sown during Kharif season (May–July). Seeds are sown 3–5 cm deep with spacing of 60–90 cm between plants.</p>
+        </div>
+        <div id="cotton-ta" style="display:none">
+          <h5>அறிமுகம்</h5><p>பருத்தி ஒரு முக்கியமான நார்ப்பயிர், ஜவுளி தொழிலுக்காக வளர்க்கப்படுகிறது. பருத்தி விதை எண்ணெய் மற்றும் கால்நடை தீவனமாகவும் பயன்படுகிறது.</p>
+          <h5>அறிவியல் பெயர்</h5><p><i>Gossypium hirsutum</i> — மால்வேசி குடும்பத்தைச் சேர்ந்தது.</p>
+          <h5>காலநிலை தேவைகள்</h5><p>வெப்பமான, சூரிய ஒளி மிக்க காலநிலை தேவை. வெப்பநிலை 21–30 °C. மிதமான மழை (60–100 செமீ).</p>
+          <h5>மண் வகை</h5><p>கருப்பு பருத்தி மண் (வெர்டிசோல்) மற்றும் சுருண்ட மண்ணில் நன்கு வளரும். pH 6.0–8.0.</p>
+          <h5>விதைத்தொடக்க காலம்</h5><p>கரிஃப் பருவத்தில் (மே–ஜூலை) விதைக்கப்படுகிறது. செடிகளுக்கு இடையில் 60–90 செமீ இடைவெளி.</p>
+          <h5>பயன்கள்</h5><p>ஜவுளி நார், எண்ணெய், கால்நடை தீவனம் மற்றும் உரமாக பயன்படுகிறது.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Soyabean -->
+<div class="modal fade" id="soyabeanModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">🫘 Soyabean Cultivation Guide</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="lang-bar">
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('soyabean','en')">English</button>
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('soyabean','ta')">தமிழ்</button>
+          <button class="btn btn-sm btn-voice" onclick="speakContent('soyabean')"><i class="bi bi-volume-up-fill"></i> Listen</button>
+          <button class="btn btn-sm btn-stop" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> Stop</button>
+          <span class="voice-note"></span>
+        </div>
+        <div id="soyabean-en">
+          <h5>Introduction</h5><p>Soyabean is a high-protein legume crop important for food, oil, and animal feed. It is rich in protein, healthy fats, vitamins, and minerals.</p>
+          <h5>Scientific Name</h5><p><i>Glycine max</i> — belongs to the Fabaceae family.</p>
+          <h5>Climate Requirements</h5><p>Warm-season crop. Optimal temperature 20–30 °C. Requires 60–100 cm rainfall. Sensitive to frost and waterlogging.</p>
+          <h5>Soil Type</h5><p>Well-drained loamy soils with good organic content. pH 6.0–7.0. Nitrogen-fixing bacteria in roots enrich soil fertility.</p>
+          <h5>Plantation Season</h5><p>Sown in Kharif season (June–July). Seeds sown 3–4 cm deep with 30–45 cm spacing between rows.</p>
+        </div>
+        <div id="soyabean-ta" style="display:none">
+          <h5>அறிமுகம்</h5><p>சோயாபீன் ஒரு அதிக புரதமிக்க பருப்பு வகை பயிர், உணவு, எண்ணெய் மற்றும் கால்நடை தீவனத்திற்காக முக்கியமானது.</p>
+          <h5>அறிவியல் பெயர்</h5><p><i>Glycine max</i> — ஃபேபேசியா குடும்பத்தைச் சேர்ந்தது.</p>
+          <h5>காலநிலை தேவைகள்</h5><p>வெப்பகால பயிர். சிறந்த வெப்பநிலை 20–30 °C. மழை 60–100 செமீ தேவை.</p>
+          <h5>மண் வகை</h5><p>நன்கு வடிகட்டப்பட்ட சுருண்ட மண், pH 6.0–7.0. வேர்களில் நைட்ரஜன் நிலைநிறுத்தும் பாக்டீரியா மண் வளத்தை அதிகரிக்கும்.</p>
+          <h5>விதைத்தொடக்க காலம்</h5><p>கரிஃப் பருவத்தில் (ஜூன்–ஜூலை) விதைக்கப்படுகிறது.</p>
+          <h5>பயன்கள்</h5><p>சோயா எண்ணெய், டோஃபு, சோயா பால், மாவு, கால்நடை தீவனம் மற்றும் உயிரி எரிபொருளில் பயன்படுகிறது.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Groundnut -->
+<div class="modal fade" id="groundnutModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">🥜 Groundnut Cultivation Guide</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="lang-bar">
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('groundnut','en')">English</button>
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('groundnut','ta')">தமிழ்</button>
+          <button class="btn btn-sm btn-voice" onclick="speakContent('groundnut')"><i class="bi bi-volume-up-fill"></i> Listen</button>
+          <button class="btn btn-sm btn-stop" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> Stop</button>
+          <span class="voice-note"></span>
+        </div>
+        <div id="groundnut-en">
+          <h5>Introduction</h5><p>Groundnut (peanut) is an important oilseed and food crop. It is rich in protein, healthy fats, vitamins E and B, and minerals like magnesium and zinc.</p>
+          <h5>Scientific Name</h5><p><i>Arachis hypogaea</i> — belongs to the Fabaceae family.</p>
+          <h5>Climate Requirements</h5><p>Warm-season crop. Optimal temperature 25–30 °C. Requires 50–125 cm rainfall. Long warm growing season essential.</p>
+          <h5>Soil Type</h5><p>Light, well-drained sandy loam soils. pH 6.0–6.5. Loose soil enables easy pod development underground.</p>
+          <h5>Plantation Season</h5><p>Sown in Kharif (June–July) and Rabi (November–December). Seeds 5 cm deep, 15–30 cm spacing within rows.</p>
+        </div>
+        <div id="groundnut-ta" style="display:none">
+          <h5>அறிமுகம்</h5><p>நிலக்கடலை ஒரு முக்கிய எண்ணெய் விதை மற்றும் உணவுப் பயிர். புரதம், ஆரோக்கியமான கொழுப்பு, வைட்டமின் E, B மற்றும் மக்னீசியம் நிறைந்தது.</p>
+          <h5>அறிவியல் பெயர்</h5><p><i>Arachis hypogaea</i> — ஃபேபேசியா குடும்பத்தைச் சேர்ந்தது.</p>
+          <h5>காலநிலை தேவைகள்</h5><p>வெப்பகால பயிர். சிறந்த வெப்பநிலை 25–30 °C. மழை 50–125 செமீ தேவை.</p>
+          <h5>மண் வகை</h5><p>இலகுரக, நன்கு வடிகட்டப்பட்ட மணல் சுருண்ட மண், pH 6.0–6.5. தளர்ந்த மண்ணில் காய்கள் எளிதாக வளரும்.</p>
+          <h5>விதைத்தொடக்க காலம்</h5><p>கரிஃப் (ஜூன்–ஜூலை) மற்றும் ரபி (நவம்பர்–டிசம்பர்) பருவங்களில் விதைக்கப்படுகிறது.</p>
+          <h5>பயன்கள்</h5><p>நிலக்கடலை எண்ணெய், வேர்க்கடலை வெண்ணெய், வறுத்த தின்பண்டங்கள், மாவு மற்றும் கால்நடை தீவனமாக பயன்படுகிறது.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Ragi -->
+<div class="modal fade" id="ragiModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">🌾 Ragi Cultivation Guide</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="lang-bar">
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('ragi','en')">English</button>
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('ragi','ta')">தமிழ்</button>
+          <button class="btn btn-sm btn-voice" onclick="speakContent('ragi')"><i class="bi bi-volume-up-fill"></i> Listen</button>
+          <button class="btn btn-sm btn-stop" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> Stop</button>
+          <span class="voice-note"></span>
+        </div>
+        <div id="ragi-en">
+          <h5>Introduction</h5><p>Ragi (finger millet) is a nutritious cereal crop popular in South India and Africa. It is extremely rich in calcium, iron, fiber, and amino acids. Ideal as drought-resistant food security crop.</p>
+          <h5>Scientific Name</h5><p><i>Eleusine coracana</i> — belongs to the Poaceae family.</p>
+          <h5>Climate Requirements</h5><p>Grows in a wide range of climates from semi-arid to humid. Optimal temperature 20–30 °C. Tolerates drought well. Rainfall 50–100 cm sufficient.</p>
+          <h5>Soil Type</h5><p>Grows in poor to moderately fertile soils. Well-drained loamy or sandy loam soils preferred. pH 5.5–8.0.</p>
+          <h5>Plantation Season</h5><p>Kharif season (June–September). Direct seeding or transplanting. Spacing 20–30 cm between rows and 7–10 cm between plants.</p>
+        </div>
+        <div id="ragi-ta" style="display:none">
+          <h5>அறிமுகம்</h5><p>கேழ்வரகு (ராகி) தென்னிந்தியா மற்றும் ஆப்பிரிக்காவில் பிரபலமான ஊட்டமிக்க தானிய பயிர். கால்சியம், இரும்பு, நார்ச்சத்து மற்றும் அமினோ அமிலங்கள் நிறைந்தது.</p>
+          <h5>அறிவியல் பெயர்</h5><p><i>Eleusine coracana</i> — பாசி குடும்பத்தைச் சேர்ந்தது.</p>
+          <h5>காலநிலை தேவைகள்</h5><p>அரை-வறண்ட முதல் ஈரமான சூழல் வரை வளரும். சிறந்த வெப்பநிலை 20–30 °C. வறட்சியை நன்கு தாங்கும்.</p>
+          <h5>மண் வகை</h5><p>ஏழை முதல் மிதமான ஊட்டச்சத்துள்ள மண்ணிலும் வளரும். pH 5.5–8.0.</p>
+          <h5>விதைத்தொடக்க காலம்</h5><p>கரிஃப் பருவம் (ஜூன்–செப்டம்பர்). நேரடி விதைப்பு அல்லது நட்டு வளர்ப்பு.</p>
+          <h5>பயன்கள்</h5><p>கேழ்வரகு மாவு கஞ்சி, ரொட்டி, முட்டே, மால்ட் பானங்கள் மற்றும் குழந்தை உணவிற்கு பயன்படுகிறது.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Sugarcane -->
+<div class="modal fade" id="sugarcaneModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">🎋 Sugarcane Cultivation Guide</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="lang-bar">
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('sugarcane','en')">English</button>
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('sugarcane','ta')">தமிழ்</button>
+          <button class="btn btn-sm btn-voice" onclick="speakContent('sugarcane')"><i class="bi bi-volume-up-fill"></i> Listen</button>
+          <button class="btn btn-sm btn-stop" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> Stop</button>
+          <span class="voice-note"></span>
+        </div>
+        <div id="sugarcane-en">
+          <h5>Introduction</h5><p>Sugarcane is the world's largest crop by production quantity. It is the primary source of sugar and also used for molasses, ethanol, and bagasse products.</p>
+          <h5>Scientific Name</h5><p><i>Saccharum officinarum</i> — belongs to the Poaceae family.</p>
+          <h5>Climate Requirements</h5><p>Tropical/subtropical climate. Optimal temperature 20–35 °C. Requires 100–150 cm rainfall or irrigation. High humidity and long sunshine hours needed.</p>
+          <h5>Soil Type</h5><p>Deep, well-drained loamy soils. pH 6.0–7.5. Good water-holding capacity and fertility important.</p>
+          <h5>Plantation Season</h5><p>Planted using stem cuttings (setts) in October–November or February–March. Crop matures in 10–12 months.</p>
+        </div>
+        <div id="sugarcane-ta" style="display:none">
+          <h5>அறிமுகம்</h5><p>கரும்பு உலகின் மிகப்பெரிய உற்பத்தி பயிர். சர்க்கரை, மொலாஸஸ், எத்தனால் மற்றும் பாகஸ் பொருட்களின் முதன்மை மூலம்.</p>
+          <h5>அறிவியல் பெயர்</h5><p><i>Saccharum officinarum</i> — பாசி குடும்பத்தைச் சேர்ந்தது.</p>
+          <h5>காலநிலை தேவைகள்</h5><p>வெப்பமண்டல/உப-வெப்பமண்டல காலநிலை. சிறந்த வெப்பநிலை 20–35 °C. மழை 100–150 செமீ தேவை.</p>
+          <h5>மண் வகை</h5><p>ஆழமான, நன்கு வடிகட்டப்பட்ட சுருண்ட மண், pH 6.0–7.5.</p>
+          <h5>விதைத்தொடக்க காலம்</h5><p>தண்டு துண்டுகள் (செட்ஸ்) மூலம் அக்டோபர்–நவம்பர் அல்லது பிப்ரவரி–மார்ச்சில் நடப்படுகிறது. 10–12 மாதங்களில் முதிர்ச்சி அடைகிறது.</p>
+          <h5>பயன்கள்</h5><p>சர்க்கரை, வெல்லம், மொலாஸஸ், எத்தனால், காகிதம் மற்றும் கால்நடை தீவனமாக பயன்படுகிறது.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Turmeric -->
+<div class="modal fade" id="turmericModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">🌿 Turmeric Cultivation Guide</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="lang-bar">
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('turmeric','en')">English</button>
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('turmeric','ta')">தமிழ்</button>
+          <button class="btn btn-sm btn-voice" onclick="speakContent('turmeric')"><i class="bi bi-volume-up-fill"></i> Listen</button>
+          <button class="btn btn-sm btn-stop" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> Stop</button>
+          <span class="voice-note"></span>
+        </div>
+        <div id="turmeric-en">
+          <h5>Introduction</h5><p>Turmeric is a rhizomatous spice crop known for its vivid yellow color and medicinal properties. Curcumin, its active compound, has anti-inflammatory and antioxidant benefits.</p>
+          <h5>Scientific Name</h5><p><i>Curcuma longa</i> — belongs to the Zingiberaceae family.</p>
+          <h5>Climate Requirements</h5><p>Tropical climate with temperatures 20–30 °C. Requires 150–200 cm rainfall. High humidity and partial shade during growth beneficial.</p>
+          <h5>Soil Type</h5><p>Well-drained, loamy or sandy loam soils. pH 5.5–7.0. Good organic matter and moisture retention needed.</p>
+          <h5>Plantation Season</h5><p>Planted April–May using rhizome pieces. Harvested 8–10 months after planting when leaves turn yellow and dry.</p>
+        </div>
+        <div id="turmeric-ta" style="display:none">
+          <h5>அறிமுகம்</h5><p>மஞ்சள் ஒரு கிழங்கு வகை மசாலா பயிர், அதன் பொன்னிற நிறம் மற்றும் மருத்துவ குணங்களுக்காக பிரபலமானது. குர்குமின் என்ற செயற்பட்டு சேர்மம் அழற்சி எதிர்ப்பு பண்புகளை கொண்டுள்ளது.</p>
+          <h5>அறிவியல் பெயர்</h5><p><i>Curcuma longa</i> — ஜிஞ்சிபேரேசியா குடும்பத்தைச் சேர்ந்தது.</p>
+          <h5>காலநிலை தேவைகள்</h5><p>வெப்பமண்டல காலநிலை, வெப்பநிலை 20–30 °C. மழை 150–200 செமீ தேவை.</p>
+          <h5>மண் வகை</h5><p>நன்கு வடிகட்டப்பட்ட சுருண்ட மண், pH 5.5–7.0. நல்ல ஈரப்பதம் பராமரிப்பு தேவை.</p>
+          <h5>விதைத்தொடக்க காலம்</h5><p>ஏப்ரல்–மே மாதங்களில் கிழங்கு துண்டுகள் மூலம் நடப்படுகிறது. 8–10 மாதங்களில் அறுவடை.</p>
+          <h5>பயன்கள்</h5><p>சமையல் மசாலா, உணவு வண்ணப்பூச்சு, பாரம்பரிய மருந்து, அழகு சாதனப் பொருட்கள் மற்றும் சாயமிடுவதில் பயன்படுகிறது.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Ginger -->
+<div class="modal fade" id="gingerModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">🫚 Ginger Cultivation Guide</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="lang-bar">
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('ginger','en')">English</button>
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('ginger','ta')">தமிழ்</button>
+          <button class="btn btn-sm btn-voice" onclick="speakContent('ginger')"><i class="bi bi-volume-up-fill"></i> Listen</button>
+          <button class="btn btn-sm btn-stop" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> Stop</button>
+          <span class="voice-note"></span>
+        </div>
+        <div id="ginger-en">
+          <h5>Introduction</h5><p>Ginger is an important spice and medicinal crop valued for its aromatic rhizomes. It contains gingerol, a bioactive compound with powerful anti-nausea, anti-inflammatory, and digestive benefits.</p>
+          <h5>Scientific Name</h5><p><i>Zingiber officinale</i> — belongs to the Zingiberaceae family.</p>
+          <h5>Climate Requirements</h5><p>Warm, humid tropical climate. Temperature 22–30 °C. Rainfall 150–200 cm or equivalent irrigation. Partial shade during early growth is beneficial.</p>
+          <h5>Soil Type</h5><p>Well-drained, fertile loamy soils rich in organic matter. pH 5.5–6.5. Waterlogging causes rhizome rot.</p>
+          <h5>Plantation Season</h5><p>Planted February–April using seed rhizomes. Harvested 8–10 months later. Raised beds improve drainage.</p>
+        </div>
+        <div id="ginger-ta" style="display:none">
+          <h5>அறிமுகம்</h5><p>இஞ்சி ஒரு முக்கியமான மசாலா மற்றும் மருத்துவ பயிர், இதன் நறுமணமுள்ள கிழங்குகளுக்காக மதிக்கப்படுகிறது. ஜிஞ்சரோல் என்ற செயற்பட்டு சேர்மம் குமட்டல், அழற்சி எதிர்ப்பு மற்றும் செரிமான நன்மைகளை வழங்குகிறது.</p>
+          <h5>அறிவியல் பெயர்</h5><p><i>Zingiber officinale</i> — ஜிஞ்சிபேரேசியா குடும்பத்தைச் சேர்ந்தது.</p>
+          <h5>காலநிலை தேவைகள்</h5><p>வெப்பமான, ஈரமான வெப்பமண்டல காலநிலை. வெப்பநிலை 22–30 °C. மழை 150–200 செமீ தேவை.</p>
+          <h5>மண் வகை</h5><p>நன்கு வடிகட்டப்பட்ட, ஊட்டச்சத்துள்ள சுருண்ட மண், pH 5.5–6.5. நீர் தேங்கினால் கிழங்கு அழுகும்.</p>
+          <h5>விதைத்தொடக்க காலம்</h5><p>பிப்ரவரி–ஏப்ரலில் விதை கிழங்குகள் மூலம் நடப்படுகிறது. 8–10 மாதங்களில் அறுவடை.</p>
+          <h5>பயன்கள்</h5><p>சமையல் மசாலா, இஞ்சி தேநீர், மருத்துவ பயன்பாடு, அத்தியாவசிய எண்ணெய்கள் மற்றும் மிட்டாய் தயாரிப்பில் பயன்படுகிறது.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======= VEGETABLES ======= -->
+
+<!-- Potato -->
+<div class="modal fade" id="potatoModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">🥔 Potato Cultivation Guide</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="lang-bar">
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('potato','en')">English</button>
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('potato','ta')">தமிழ்</button>
+          <button class="btn btn-sm btn-voice" onclick="speakContent('potato')"><i class="bi bi-volume-up-fill"></i> Listen</button>
+          <button class="btn btn-sm btn-stop" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> Stop</button>
+          <span class="voice-note"></span>
+        </div>
+        <div id="potato-en">
+          <h5>Introduction</h5><p>Potato is one of the world's most important food crops and a staple vegetable in many countries. Rich in carbohydrates, vitamins C and B, and minerals.</p>
+          <h5>Scientific Name</h5><p><i>Solanum tuberosum</i> — belongs to the Solanaceae family.</p>
+          <h5>Climate</h5><p>Cool-season crop. Best vegetative growth at 20–24 °C; tuber development at 15–20 °C. High temperatures and frost can reduce tuber formation significantly.</p>
+          <h5>Soil Type</h5><p>Loamy or sandy loam, well-drained, porous, and loose soils. pH 5.2–6.5. Good organic matter promotes tuber expansion.</p>
+          <h5>Plantation Season</h5><p>Winter crop in plains (October–November). Summer crop in hills. Seed tubers planted 5–10 cm deep. Sprouting takes 10–21 days.</p>
+        </div>
+        <div id="potato-ta" style="display:none">
+          <h5>அறிமுகம்</h5><p>உருளைக்கிழங்கு உலகின் மிகவும் முக்கியமான உணவுப் பயிர்களில் ஒன்று. கார்போஹைட்ரேட்டுகள், வைட்டமின் C, B மற்றும் கனிமங்கள் நிறைந்தது.</p>
+          <h5>அறிவியல் பெயர்</h5><p><i>Solanum tuberosum</i> — சொலானேசியா குடும்பத்தைச் சேர்ந்தது.</p>
+          <h5>காலநிலை தேவைகள்</h5><p>குளிர்கால பயிர். செடி வளர்ச்சிக்கு 20–24 °C; கிழங்கு வளர்ச்சிக்கு 15–20 °C. அதிக வெப்பமும் பனியும் கிழங்கு வளர்ச்சியை பாதிக்கும்.</p>
+          <h5>மண் வகை</h5><p>சுருண்ட அல்லது மணல்-சுருண்ட மண், நன்கு வடிகட்டப்பட்ட, தளர்ந்த. pH 5.2–6.5.</p>
+          <h5>விதைத்தொடக்க காலம்</h5><p>சமவெளிகளில் குளிர்கால பயிர் (அக்டோபர்–நவம்பர்). மலைப்பகுதியில் கோடை பயிர். கிழங்குகள் 5–10 செமீ ஆழத்தில் நடப்படுகின்றன.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tomato -->
+<div class="modal fade" id="tomatoModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">🍅 Tomato Cultivation Guide</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="lang-bar">
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('tomato','en')">English</button>
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('tomato','ta')">தமிழ்</button>
+          <button class="btn btn-sm btn-voice" onclick="speakContent('tomato')"><i class="bi bi-volume-up-fill"></i> Listen</button>
+          <button class="btn btn-sm btn-stop" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> Stop</button>
+          <span class="voice-note"></span>
+        </div>
+        <div id="tomato-en">
+          <h5>Introduction</h5><p>Tomato is a widely cultivated vegetable rich in vitamins A, C, and K, and antioxidants like lycopene that help reduce chronic diseases.</p>
+          <h5>Scientific Name</h5><p><i>Solanum lycopersicum</i> — belongs to the Solanaceae family.</p>
+          <h5>Climate</h5><p>Warm temperate climate. Daytime temperature 20–27 °C; nighttime 18–20 °C. Frost and waterlogging are harmful. High humidity leads to fungal diseases.</p>
+          <h5>Soil Type</h5><p>Well-drained loamy soil, rich in organic matter. pH 6.0–6.8. Raised beds recommended for better drainage.</p>
+          <h5>Plantation Season</h5><p>Spring and summer seasons. Transplanted after 25–35 days when seedlings reach 10–15 cm. Spacing 45–60 cm between plants.</p>
+        </div>
+        <div id="tomato-ta" style="display:none">
+          <h5>அறிமுகம்</h5><p>தக்காளி பரவலாக வளர்க்கப்படும் காய்கறி. வைட்டமின் A, C, K மற்றும் லைகோப்பீன் ஆன்டியாக்ஸிடன்ட் நிறைந்தது.</p>
+          <h5>அறிவியல் பெயர்</h5><p><i>Solanum lycopersicum</i> — சொலானேசியா குடும்பத்தைச் சேர்ந்தது.</p>
+          <h5>காலநிலை தேவைகள்</h5><p>வெப்பமான மிதமான சூழல். பகல் வெப்பநிலை 20–27 °C; இரவு 18–20 °C. பனி மற்றும் நீர் தேங்கல் தீங்கு செய்யும்.</p>
+          <h5>மண் வகை</h5><p>நன்கு வடிகட்டப்பட்ட சுருண்ட மண், pH 6.0–6.8. உயர்ந்த கட்டங்கள் பரிந்துரைக்கப்படுகின்றன.</p>
+          <h5>விதைத்தொடக்க காலம்</h5><p>வசந்தம் மற்றும் கோடை காலங்களில் விதைக்கப்படுகிறது. 25–35 நாட்களில் மாற்றி விதைப்பு. செடிகளுக்கு இடையில் 45–60 செமீ இடைவெளி.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Onion -->
+<div class="modal fade" id="onionModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">🧅 Onion Cultivation Guide</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="lang-bar">
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('onion','en')">English</button>
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('onion','ta')">தமிழ்</button>
+          <button class="btn btn-sm btn-voice" onclick="speakContent('onion')"><i class="bi bi-volume-up-fill"></i> Listen</button>
+          <button class="btn btn-sm btn-stop" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> Stop</button>
+          <span class="voice-note"></span>
+        </div>
+        <div id="onion-en">
+          <h5>Introduction</h5><p>Onion is a widely cultivated bulb vegetable used extensively in culinary preparations worldwide. Rich in vitamins C and B6, antioxidants, and quercetin which offers anti-inflammatory benefits.</p>
+          <h5>Scientific Name</h5><p><i>Allium cepa</i> — belongs to the Amaryllidaceae family.</p>
+          <h5>Climate</h5><p>Cool-season crop. Temperature 13–24 °C during vegetative growth. Warm and dry weather during bulb formation and maturation. Frost damages young plants.</p>
+          <h5>Soil Type</h5><p>Well-drained sandy loam to loamy soils. pH 6.0–7.5. Good drainage prevents bulb rot. Rich in organic matter for better yield.</p>
+          <h5>Plantation Season</h5><p>Kharif (June–July), Rabi (October–November), and late Kharif (January–February). Transplanted seedlings at 10–15 cm spacing.</p>
+        </div>
+        <div id="onion-ta" style="display:none">
+          <h5>அறிமுகம்</h5><p>வெங்காயம் உலகளாவிய சமையலில் பரவலாக பயன்படுத்தப்படும் கிழங்கு காய்கறி. வைட்டமின் C, B6, ஆன்டியாக்ஸிடன்ட்கள் மற்றும் குவெர்சிடின் நிறைந்தது.</p>
+          <h5>அறிவியல் பெயர்</h5><p><i>Allium cepa</i> — அமரிலிடேசியா குடும்பத்தைச் சேர்ந்தது.</p>
+          <h5>காலநிலை தேவைகள்</h5><p>குளிர்கால பயிர். வளர்ச்சிக்கு 13–24 °C. கிழங்கு உருவாக்க வெப்பமான மற்றும் வறண்ட வானிலை தேவை.</p>
+          <h5>மண் வகை</h5><p>நன்கு வடிகட்டப்பட்ட மணல் சுருண்ட மண், pH 6.0–7.5. நல்ல வடிகட்டல் கிழங்கு அழுகலை தடுக்கும்.</p>
+          <h5>விதைத்தொடக்க காலம்</h5><p>கரிஃப் (ஜூன்–ஜூலை), ரபி (அக்டோபர்–நவம்பர்) மற்றும் லேட் கரிஃப் (ஜனவரி–பிப்ரவரி) பருவங்களில் வளர்க்கப்படுகிறது.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Brinjal -->
+<div class="modal fade" id="brinjalModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">🍆 Brinjal Cultivation Guide</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="lang-bar">
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('brinjal','en')">English</button>
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('brinjal','ta')">தமிழ்</button>
+          <button class="btn btn-sm btn-voice" onclick="speakContent('brinjal')"><i class="bi bi-volume-up-fill"></i> Listen</button>
+          <button class="btn btn-sm btn-stop" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> Stop</button>
+          <span class="voice-note"></span>
+        </div>
+        <div id="brinjal-en">
+          <h5>Introduction</h5><p>Brinjal (eggplant) is a widely grown vegetable rich in dietary fiber, vitamins, and minerals. The purple skin contains anthocyanins with health-promoting antioxidant properties.</p>
+          <h5>Scientific Name</h5><p><i>Solanum melongena</i> — belongs to the Solanaceae family.</p>
+          <h5>Climate</h5><p>Warm to hot climates, temperatures 25–35 °C. Moderate rainfall and full sunlight needed for flowering and fruiting. Sensitive to frost and waterlogging.</p>
+          <h5>Soil Type</h5><p>Fertile, well-drained loamy soil. pH 5.5–6.5. Raised beds or ridges improve drainage and root development.</p>
+          <h5>Plantation Season</h5><p>Late winter or early summer. Seedlings transplanted after 30–35 days. Spacing 60–75 cm between plants.</p>
+        </div>
+        <div id="brinjal-ta" style="display:none">
+          <h5>அறிமுகம்</h5><p>கத்திரிக்காய் பரவலாக வளர்க்கப்படும் காய்கறி. நார்ச்சத்து, வைட்டமின்கள் மற்றும் கனிமங்கள் நிறைந்தது. ஊதா தோலில் ஆன்தோசியனின் ஆன்டியாக்ஸிடன்ட்கள் உள்ளன.</p>
+          <h5>அறிவியல் பெயர்</h5><p><i>Solanum melongena</i> — சொலானேசியா குடும்பத்தைச் சேர்ந்தது.</p>
+          <h5>காலநிலை தேவைகள்</h5><p>வெப்பமான சூழல், 25–35 °C. மிதமான மழை மற்றும் முழு சூரிய ஒளி தேவை. பனி மற்றும் நீர் தேங்கல் தீங்கு செய்யும்.</p>
+          <h5>மண் வகை</h5><p>ஊட்டச்சத்துள்ள, நன்கு வடிகட்டப்பட்ட சுருண்ட மண், pH 5.5–6.5.</p>
+          <h5>விதைத்தொடக்க காலம்</h5><p>குளிர்கால இறுதி அல்லது கோடை ஆரம்பத்தில் விதைக்கப்படுகிறது. 30–35 நாட்களில் மாற்றி விதைப்பு. செடிகளுக்கு 60–75 செமீ இடைவெளி.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Carrot -->
+<div class="modal fade" id="carrotModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">🥕 Carrot Cultivation Guide</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="lang-bar">
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('carrot','en')">English</button>
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('carrot','ta')">தமிழ்</button>
+          <button class="btn btn-sm btn-voice" onclick="speakContent('carrot')"><i class="bi bi-volume-up-fill"></i> Listen</button>
+          <button class="btn btn-sm btn-stop" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> Stop</button>
+          <span class="voice-note"></span>
+        </div>
+        <div id="carrot-en">
+          <h5>Introduction</h5><p>Carrot is a widely grown root vegetable known for its bright orange color. Rich in beta-carotene (vitamin A precursor), dietary fiber, and antioxidants.</p>
+          <h5>Scientific Name</h5><p><i>Daucus carota</i> — belongs to the Apiaceae family.</p>
+          <h5>Climate</h5><p>Cool-season crop, 15–20 °C. Cooler conditions improve color, sweetness, and root quality. High temperatures cause woody texture and poor flavor.</p>
+          <h5>Soil Type</h5><p>Deep, loose, well-drained sandy or loamy soils free of stones. pH 6.0–7.0. Good organic matter promotes healthy root development.</p>
+          <h5>Plantation Season</h5><p>Plains: August to February. Hills: year-round. Seeds sown directly in rows, 5–10 cm spacing. Do not transplant once root begins forming.</p>
+        </div>
+        <div id="carrot-ta" style="display:none">
+          <h5>அறிமுகம்</h5><p>கேரட் பிரகாசமான கரும்பசும்பொன் நிறத்திற்காக அறியப்படும் வேர் காய்கறி. β-காரோட்டின், நார்ச்சத்து மற்றும் ஆன்டியாக்ஸிடன்ட்கள் நிறைந்தது.</p>
+          <h5>அறிவியல் பெயர்</h5><p><i>Daucus carota</i> — அப்பியாசி குடும்பத்தைச் சேர்ந்தது.</p>
+          <h5>காலநிலை தேவைகள்</h5><p>குளிர்கால பயிர், 15–20 °C. குளிர்ச்சி வேர்களின் நிறம் மற்றும் இனிமையை மேம்படுத்தும். அதிக வெப்பம் கடினத்தன்மையை ஏற்படுத்தும்.</p>
+          <h5>மண் வகை</h5><p>ஆழமான, தளர்ந்த, நன்கு வடிகட்டப்பட்ட மண், கல் இல்லாமல். pH 6.0–7.0.</p>
+          <h5>விதைத்தொடக்க காலம்</h5><p>சமவெளி: அகஸ்ட் முதல் பிப்ரவரி. மலைப்பகுதி: ஆண்டு முழுவதும். விதைகள் வரிசைகளில் நேரடியாக 5–10 செமீ இடைவெளியில் விதைக்கப்படுகின்றன.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Cabbage -->
+<div class="modal fade" id="cabbageModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">🥬 Cabbage Cultivation Guide</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="lang-bar">
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('cabbage','en')">English</button>
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('cabbage','ta')">தமிழ்</button>
+          <button class="btn btn-sm btn-voice" onclick="speakContent('cabbage')"><i class="bi bi-volume-up-fill"></i> Listen</button>
+          <button class="btn btn-sm btn-stop" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> Stop</button>
+          <span class="voice-note"></span>
+        </div>
+        <div id="cabbage-en">
+          <h5>Introduction</h5><p>Cabbage is a leafy vegetable cultivated for its dense, compact heads. Rich in vitamins C and K, dietary fiber, and antioxidants.</p>
+          <h5>Scientific Name</h5><p><i>Brassica oleracea var. capitata</i> — belongs to the Brassicaceae family.</p>
+          <h5>Climate</h5><p>Cool climates, 15–20 °C. High temperatures cause loose heads and early bolting. Moderate rainfall and high humidity favor growth.</p>
+          <h5>Soil Type</h5><p>Fertile, well-drained loamy soil. pH 6.0–7.5. Good drainage reduces disease incidence.</p>
+          <h5>Plantation Season</h5><p>Early spring or late summer for winter harvest. Seedlings grown 4–6 weeks then transplanted at 30–45 cm spacing between plants.</p>
+        </div>
+        <div id="cabbage-ta" style="display:none">
+          <h5>அறிமுகம்</h5><p>முட்டைக்கோஸ் அடர்த்தியான தலைகளை பெற வளர்க்கப்படும் இலை காய்கறி. வைட்டமின் C, K, நார்ச்சத்து மற்றும் ஆன்டியாக்ஸிடன்ட்கள் நிறைந்தது.</p>
+          <h5>அறிவியல் பெயர்</h5><p><i>Brassica oleracea var. capitata</i> — ப்ராசிகேசி குடும்பத்தைச் சேர்ந்தது.</p>
+          <h5>காலநிலை தேவைகள்</h5><p>குளிர்ந்த சூழல், 15–20 °C. அதிக வெப்பம் தலைகளை தளர்வாகவும் பூக்களை விரைவாகவும் செய்யும்.</p>
+          <h5>மண் வகை</h5><p>ஊட்டச்சத்துள்ள, நன்கு வடிகட்டப்பட்ட சுருண்ட மண், pH 6.0–7.5.</p>
+          <h5>விதைத்தொடக்க காலம்</h5><p>ஆரம்ப வசந்தம் அல்லது கோடை இறுதியில் விதைக்கப்படுகிறது. 4–6 வாரங்களில் நர்சரி வளர்ப்பு, பின்னர் 30–45 செமீ இடைவெளியில் மாற்றி விதைப்பு.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Chilly -->
+<div class="modal fade" id="chillyModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">🌶️ Chilly Cultivation Guide</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="lang-bar">
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('chilly','en')">English</button>
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('chilly','ta')">தமிழ்</button>
+          <button class="btn btn-sm btn-voice" onclick="speakContent('chilly')"><i class="bi bi-volume-up-fill"></i> Listen</button>
+          <button class="btn btn-sm btn-stop" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> Stop</button>
+          <span class="voice-note"></span>
+        </div>
+        <div id="chilly-en">
+          <h5>Introduction</h5><p>Chilly is a popular spice and vegetable grown for its pungent fruits. Rich in vitamins A and C, capsaicin, and antioxidants providing health benefits including metabolism boost.</p>
+          <h5>Scientific Name</h5><p><i>Capsicum annuum / Capsicum frutescens</i> — belongs to the Solanaceae family.</p>
+          <h5>Climate</h5><p>Warm to hot climates, 20–30 °C. Full sunlight required for flowering. Excessive rainfall or waterlogging damages roots. Frost is harmful.</p>
+          <h5>Soil Type</h5><p>Fertile, well-drained loamy soil. pH 6.0–7.0. Well-drained soil prevents root rot.</p>
+          <h5>Plantation Season</h5><p>Seeds sown in nurseries, transplanted after 6–8 weeks (15–20 cm height). Spacing 30–45 cm between plants, 45–60 cm between rows. Year-round in tropical regions.</p>
+        </div>
+        <div id="chilly-ta" style="display:none">
+          <h5>அறிமுகம்</h5><p>மிளகாய் காரமான பழங்களுக்காக வளர்க்கப்படும் பிரபலமான மசாலா மற்றும் காய்கறி. வைட்டமின் A, C மற்றும் காப்சைசின் நிறைந்தது.</p>
+          <h5>அறிவியல் பெயர்</h5><p><i>Capsicum annuum / Capsicum frutescens</i> — சொலானேசியா குடும்பத்தைச் சேர்ந்தது.</p>
+          <h5>காலநிலை தேவைகள்</h5><p>வெப்பமான சூழல், 20–30 °C. முழு சூரிய ஒளி தேவை. அதிக மழை அல்லது நீர் தேங்கல் வேர்களை சேதப்படுத்தும்.</p>
+          <h5>மண் வகை</h5><p>ஊட்டச்சத்துள்ள, நன்கு வடிகட்டப்பட்ட சுருண்ட மண், pH 6.0–7.0.</p>
+          <h5>விதைத்தொடக்க காலம்</h5><p>நர்சரியில் விதைக்கப்பட்டு 6–8 வாரங்களில் மாற்றி விதைப்பு. செடிகளுக்கு 30–45 செமீ இடைவெளி.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Radish -->
+<div class="modal fade" id="radishModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">🌱 Radish Cultivation Guide</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="lang-bar">
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('radish','en')">English</button>
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('radish','ta')">தமிழ்</button>
+          <button class="btn btn-sm btn-voice" onclick="speakContent('radish')"><i class="bi bi-volume-up-fill"></i> Listen</button>
+          <button class="btn btn-sm btn-stop" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> Stop</button>
+          <span class="voice-note"></span>
+        </div>
+        <div id="radish-en">
+          <h5>Introduction</h5><p>Radish is a fast-growing root vegetable cultivated for its crisp, edible roots. Rich in vitamin C, minerals, and dietary fiber, low in calories.</p>
+          <h5>Scientific Name</h5><p><i>Raphanus sativus</i> — belongs to the Brassicaceae family.</p>
+          <h5>Climate</h5><p>Cool to moderate climates, 10–25 °C. Cool conditions improve root quality and crispness. High temperatures cause bolting and reduce root size.</p>
+          <h5>Soil Type</h5><p>Loamy or sandy loam, loose, well-drained, rich in organic matter. Free from stones. pH 6.0–7.0.</p>
+          <h5>Plantation Season</h5><p>Plains: October–February (winter) and March–June (summer). Seeds sown directly, 5–10 cm spacing between plants, 20–30 cm between rows.</p>
+        </div>
+        <div id="radish-ta" style="display:none">
+          <h5>அறிமுகம்</h5><p>முள்ளங்கி வேகமாக வளரும் வேர் காய்கறி. வைட்டமின் C, கனிமங்கள் மற்றும் நார்ச்சத்து நிறைந்தது, கலோரி குறைவானது.</p>
+          <h5>அறிவியல் பெயர்</h5><p><i>Raphanus sativus</i> — ப்ராசிகேசி குடும்பத்தைச் சேர்ந்தது.</p>
+          <h5>காலநிலை தேவைகள்</h5><p>குளிர்ந்த மிதமான சூழல், 10–25 °C. குளிர்ச்சி வேர் தரம் மற்றும் மொறுமொறுப்பை மேம்படுத்தும்.</p>
+          <h5>மண் வகை</h5><p>சுருண்ட அல்லது மணல் சுருண்ட மண், தளர்ந்த, நன்கு வடிகட்டப்பட்ட. கல் இல்லாமல் இருக்க வேண்டும். pH 6.0–7.0.</p>
+          <h5>விதைத்தொடக்க காலம்</h5><p>சமவெளி: அக்டோபர்–பிப்ரவரி (குளிர்காலம்) மற்றும் மார்ச்–ஜூன் (கோடை). விதைகள் நேரடியாக 5–10 செமீ இடைவெளியில் விதைக்கப்படுகின்றன.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======= FRUITS ======= -->
+
+<!-- Apple -->
+<div class="modal fade" id="appleModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">🍎 Apple Cultivation Guide</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="lang-bar">
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('apple','en')">English</button>
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('apple','ta')">தமிழ்</button>
+          <button class="btn btn-sm btn-voice" onclick="speakContent('apple')"><i class="bi bi-volume-up-fill"></i> Listen</button>
+          <button class="btn btn-sm btn-stop" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> Stop</button>
+          <span class="voice-note"></span>
+        </div>
+        <div id="apple-en">
+          <h5>Introduction</h5><p>Apple is a widely cultivated temperate fruit known for its sweet, crisp flesh. Rich in vitamins C and A, and dietary fiber. Supports heart health, digestion, and immunity.</p>
+          <h5>Scientific Name</h5><p><i>Malus domestica</i> — belongs to the Rosaceae family.</p>
+          <h5>Climate</h5><p>Temperate climate with cold winters and moderate summers. Ideal temperature 18–24 °C. Chilling hours essential for proper flowering. Frost can damage flowers.</p>
+          <h5>Soil</h5><p>Deep, well-drained loamy soil rich in organic matter. pH 6.0–7.0. Proper drainage prevents root rot.</p>
+          <h5>Plantation Season</h5><p>Planted in winter or early spring. Saplings transplanted with 4–5 m spacing between trees for good air circulation and sunlight.</p>
+        </div>
+        <div id="apple-ta" style="display:none">
+          <h5>அறிமுகம்</h5><p>ஆப்பிள் பரவலாக வளர்க்கப்படும் குளிர்பரப்பு பழம், இனிப்பு மற்றும் மொறுமொறுப்பான காமிர்களுக்காக அறியப்படுகிறது. வைட்டமின் C, A மற்றும் நார்ச்சத்து நிறைந்தது.</p>
+          <h5>அறிவியல் பெயர்</h5><p><i>Malus domestica</i> — ரோசேசியா குடும்பத்தைச் சேர்ந்தது.</p>
+          <h5>காலநிலை தேவைகள்</h5><p>குளிர்ச்சியான காலநிலை, குளிர்ந்த குளிர்காலம் மற்றும் மிதமான கோடை. பழ வளர்ச்சிக்கு 18–24 °C. குளிர்ச்சி நேரங்கள் (chilling hours) மலர்ச்சிக்கு அவசியம்.</p>
+          <h5>மண் வகை</h5><p>ஆழமான, நன்கு வடிகட்டப்பட்ட சுருண்ட மண், pH 6.0–7.0. நல்ல வடிகட்டல் வேர் அழுகலை தடுக்கும்.</p>
+          <h5>விதைத்தொடக்க காலம்</h5><p>குளிர்காலம் அல்லது ஆரம்ப வசந்தத்தில் நடப்படுகிறது. செடிகளுக்கு 4–5 மீ இடைவெளியில் நடப்படுகின்றன.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Banana -->
+<div class="modal fade" id="bananaModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">🍌 Banana Cultivation Guide</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="lang-bar">
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('banana','en')">English</button>
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('banana','ta')">தமிழ்</button>
+          <button class="btn btn-sm btn-voice" onclick="speakContent('banana')"><i class="bi bi-volume-up-fill"></i> Listen</button>
+          <button class="btn btn-sm btn-stop" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> Stop</button>
+          <span class="voice-note"></span>
+        </div>
+        <div id="banana-en">
+          <h5>Introduction</h5><p>Banana is an important fruit crop grown for its edible fruits. Rich in potassium, vitamins B6 and C, and natural sugars. Grows well in tropical climates.</p>
+          <h5>Scientific Name</h5><p><i>Musa spp.</i> — belongs to the Musaceae family.</p>
+          <h5>Climate</h5><p>Tropical climate. Temperature 26–30 °C. Rainfall 100–200 cm. High humidity needed. Sensitive to frost and strong winds.</p>
+          <h5>Soil</h5><p>Loamy, sandy loam soils. pH 5.5–7.0. Avoid waterlogging. Good drainage and rich organic matter improve yield.</p>
+          <h5>Plantation Season</h5><p>Year-round cultivation (best in monsoon). High water requirement during flowering and fruiting. Harvest after 8–12 months.</p>
+        </div>
+        <div id="banana-ta" style="display:none">
+          <h5>அறிமுகம்</h5><p>வாழைப்பழம் அதன் பழங்களுக்காக வளர்க்கப்படும் முக்கிய பயிர். பொட்டாசியம், வைட்டமின் B6, C மற்றும் இயற்கை சர்க்கரை நிறைந்தது.</p>
+          <h5>அறிவியல் பெயர்</h5><p><i>Musa spp.</i> — முசேசியா குடும்பத்தைச் சேர்ந்தது.</p>
+          <h5>காலநிலை தேவைகள்</h5><p>வெப்பமண்டல காலநிலை. வெப்பநிலை 26–30 °C. மழை 100–200 செமீ. அதிக ஈரப்பதம் தேவை.</p>
+          <h5>மண் வகை</h5><p>சுருண்ட, மணல் சுருண்ட மண், pH 5.5–7.0. நீர் தேங்கல் கூடாது.</p>
+          <h5>விதைத்தொடக்க காலம்</h5><p>ஆண்டு முழுவதும் வளர்க்கலாம் (மழைக்காலம் சிறந்தது). பூத்தல் மற்றும் பழமிடும் போது அதிக நீர் தேவை. 8–12 மாதங்களில் அறுவடை.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mango -->
+<div class="modal fade" id="mangoModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">🥭 Mango Cultivation Guide</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="lang-bar">
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('mango','en')">English</button>
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('mango','ta')">தமிழ்</button>
+          <button class="btn btn-sm btn-voice" onclick="speakContent('mango')"><i class="bi bi-volume-up-fill"></i> Listen</button>
+          <button class="btn btn-sm btn-stop" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> Stop</button>
+          <span class="voice-note"></span>
+        </div>
+        <div id="mango-en">
+          <h5>Introduction</h5><p>Mango is a tropical fruit widely known as the "king of fruits" for its sweet, juicy, and aromatic pulp. Rich in vitamins A, C, and E, potassium, and dietary fiber.</p>
+          <h5>Scientific Name</h5><p><i>Mangifera indica</i> — belongs to the Anacardiaceae family.</p>
+          <h5>Climate</h5><p>Tropical and subtropical climates, 24–30 °C. Dry weather during flowering and fruit setting. Moderate rainfall during fruit development. Sensitive to frost.</p>
+          <h5>Soil Type</h5><p>Deep, well-drained loamy soils. pH 5.5–7.5. Proper drainage ensures healthy root growth and fruit yield.</p>
+          <h5>Plantation Season</h5><p>Pre-monsoon season or early summer. Grafted saplings preferred. Spacing 8–10 m between trees for sunlight and air circulation.</p>
+        </div>
+        <div id="mango-ta" style="display:none">
+          <h5>அறிமுகம்</h5><p>மாம்பழம் "பழங்களின் ராஜா" என அழைக்கப்படும் வெப்பமண்டல பழம். வைட்டமின் A, C, E மற்றும் நார்ச்சத்து நிறைந்தது.</p>
+          <h5>அறிவியல் பெயர்</h5><p><i>Mangifera indica</i> — அனகர்டியேசியா குடும்பத்தைச் சேர்ந்தது.</p>
+          <h5>காலநிலை தேவைகள்</h5><p>வெப்பமண்டல மற்றும் உப-வெப்பமண்டல சூழல், 24–30 °C. பூத்தல் மற்றும் பழமிடும்போது வறண்ட வானிலை தேவை.</p>
+          <h5>மண் வகை</h5><p>ஆழமான, நன்கு வடிகட்டப்பட்ட சுருண்ட மண், pH 5.5–7.5.</p>
+          <h5>விதைத்தொடக்க காலம்</h5><p>முன் மழைக்காலம் அல்லது கோடை ஆரம்பத்தில் நடப்படுகிறது. Grafted செடிகள் சிறந்தவை. மரங்களுக்கு 8–10 மீ இடைவெளி.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Orange -->
+<div class="modal fade" id="orangeModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">🍊 Orange Cultivation Guide</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="lang-bar">
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('orange','en')">English</button>
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('orange','ta')">தமிழ்</button>
+          <button class="btn btn-sm btn-voice" onclick="speakContent('orange')"><i class="bi bi-volume-up-fill"></i> Listen</button>
+          <button class="btn btn-sm btn-stop" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> Stop</button>
+          <span class="voice-note"></span>
+        </div>
+        <div id="orange-en">
+          <h5>Introduction</h5><p>Orange is a citrus fruit widely grown for its sweet, tangy, and juicy pulp. Rich in vitamin C, antioxidants, dietary fiber, and potassium. Boosts immunity, digestion, and heart health.</p>
+          <h5>Scientific Name</h5><p><i>Citrus sinensis</i> — belongs to the Rutaceae family.</p>
+          <h5>Climate</h5><p>Tropical and subtropical climates, 15–30 °C. Full sunlight for flowering and fruiting. Moderate rainfall preferred. Sensitive to frost and extreme heat.</p>
+          <h5>Soil Type</h5><p>Well-drained loamy soils rich in organic matter. pH 5.5–6.5. Good drainage prevents root rot.</p>
+          <h5>Plantation Season</h5><p>Pre-monsoon or post-monsoon season. Spacing 5–6 m between trees. Irrigation and mulching support healthy growth.</p>
+        </div>
+        <div id="orange-ta" style="display:none">
+          <h5>அறிமுகம்</h5><p>ஆரஞ்சு இனிப்பு, புளிப்பு மற்றும் சாறு நிறைந்த சிட்ரஸ் பழம். வைட்டமின் C, ஆன்டியாக்ஸிடன்ட்கள் மற்றும் பொட்டாசியம் நிறைந்தது.</p>
+          <h5>அறிவியல் பெயர்</h5><p><i>Citrus sinensis</i> — ரூடேசியா குடும்பத்தைச் சேர்ந்தது.</p>
+          <h5>காலநிலை தேவைகள்</h5><p>வெப்பமண்டல மற்றும் உப-வெப்பமண்டல சூழல், 15–30 °C. முழு சூரிய ஒளி தேவை. பனி மற்றும் அதிக வெப்பத்திற்கு உணர்வுடையது.</p>
+          <h5>மண் வகை</h5><p>நன்கு வடிகட்டப்பட்ட சுருண்ட மண், pH 5.5–6.5.</p>
+          <h5>விதைத்தொடக்க காலம்</h5><p>முன் அல்லது பின் மழைக்காலத்தில் நடப்படுகிறது. மரங்களுக்கு 5–6 மீ இடைவெளி.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Grapes -->
+<div class="modal fade" id="grapesModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">🍇 Grapes Cultivation Guide</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="lang-bar">
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('grapes','en')">English</button>
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('grapes','ta')">தமிழ்</button>
+          <button class="btn btn-sm btn-voice" onclick="speakContent('grapes')"><i class="bi bi-volume-up-fill"></i> Listen</button>
+          <button class="btn btn-sm btn-stop" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> Stop</button>
+          <span class="voice-note"></span>
+        </div>
+        <div id="grapes-en">
+          <h5>Introduction</h5><p>Grapes are small, sweet, juicy fruits grown in clusters on vines. Rich in vitamins C and K, antioxidants, and natural sugars. Supports heart health and has anti-aging benefits.</p>
+          <h5>Scientific Name</h5><p><i>Vitis vinifera</i> — belongs to the Vitaceae family.</p>
+          <h5>Climate</h5><p>Temperate to subtropical climates, 15–30 °C. Dry weather during ripening. Moderate rainfall during growth. Full sunlight for sugar accumulation.</p>
+          <h5>Soil Type</h5><p>Well-drained sandy loam to loamy soils. pH 6.0–7.0. Proper drainage prevents root diseases.</p>
+          <h5>Plantation Season</h5><p>Winter or early spring using rooted cuttings or grafted plants. Spacing 2–3 m between vines. Trellising supports healthy growth.</p>
+        </div>
+        <div id="grapes-ta" style="display:none">
+          <h5>அறிமுகம்</h5><p>திராட்சை கொத்தாக வளரும் சிறிய, இனிப்பு மற்றும் சாறு நிறைந்த பழங்கள். வைட்டமின் C, K, ஆன்டியாக்ஸிடன்ட்கள் மற்றும் இயற்கை சர்க்கரை நிறைந்தது.</p>
+          <h5>அறிவியல் பெயர்</h5><p><i>Vitis vinifera</i> — விட்டேசியா குடும்பத்தைச் சேர்ந்தது.</p>
+          <h5>காலநிலை தேவைகள்</h5><p>குளிர்ச்சி மற்றும் உப-வெப்பமண்டல சூழல், 15–30 °C. பழம் பழுக்கும்போது வறண்ட வானிலை தேவை. சர்க்கரை சேர்க்க முழு சூரிய ஒளி தேவை.</p>
+          <h5>மண் வகை</h5><p>நன்கு வடிகட்டப்பட்ட மணல் சுருண்ட மண், pH 6.0–7.0.</p>
+          <h5>விதைத்தொடக்க காலம்</h5><p>குளிர்காலம் அல்லது ஆரம்ப வசந்தத்தில் வேர் துண்டுகள் மூலம் நடப்படுகிறது. கொடிகளுக்கு 2–3 மீ இடைவெளி.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Papaya -->
+<div class="modal fade" id="papayaModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">🍈 Papaya Cultivation Guide</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="lang-bar">
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('papaya','en')">English</button>
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('papaya','ta')">தமிழ்</button>
+          <button class="btn btn-sm btn-voice" onclick="speakContent('papaya')"><i class="bi bi-volume-up-fill"></i> Listen</button>
+          <button class="btn btn-sm btn-stop" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> Stop</button>
+          <span class="voice-note"></span>
+        </div>
+        <div id="papaya-en">
+          <h5>Introduction</h5><p>Papaya is a fast-growing tropical fruit crop with high medicinal value. Rich in vitamins A, C, and E, and the enzyme papain which aids digestion.</p>
+          <h5>Scientific Name</h5><p><i>Carica papaya</i> — belongs to the Caricaceae family.</p>
+          <h5>Climate</h5><p>Tropical climate, 22–30 °C. Requires 100–150 cm rainfall. Full sunlight needed. Sensitive to frost and waterlogging.</p>
+          <h5>Soil Type</h5><p>Well-drained, loamy soils rich in organic matter. pH 6.0–7.0. Waterlogging causes root and stem rot.</p>
+          <h5>Plantation Season</h5><p>Planted year-round. Seedlings transplanted at 3–4 weeks. Spacing 1.8–2.5 m. Harvested 6–9 months after planting.</p>
+        </div>
+        <div id="papaya-ta" style="display:none">
+          <h5>அறிமுகம்</h5><p>பப்பாளி வேகமாக வளரும் வெப்பமண்டல பழ பயிர், உயர் மருத்துவ மதிப்புடையது. வைட்டமின் A, C, E மற்றும் செரிமானத்திற்கு உதவும் பாப்பைன் நொதி நிறைந்தது.</p>
+          <h5>அறிவியல் பெயர்</h5><p><i>Carica papaya</i> — காரிகேசியா குடும்பத்தைச் சேர்ந்தது.</p>
+          <h5>காலநிலை தேவைகள்</h5><p>வெப்பமண்டல காலநிலை, 22–30 °C. மழை 100–150 செமீ. முழு சூரிய ஒளி தேவை.</p>
+          <h5>மண் வகை</h5><p>நன்கு வடிகட்டப்பட்ட சுருண்ட மண், pH 6.0–7.0. நீர் தேங்கினால் வேர் அழுகும்.</p>
+          <h5>விதைத்தொடக்க காலம்</h5><p>ஆண்டு முழுவதும் நடலாம். 3–4 வாரங்களில் மாற்றி விதைப்பு. 1.8–2.5 மீ இடைவெளி. 6–9 மாதங்களில் அறுவடை.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Lemon -->
+<div class="modal fade" id="lemonModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">🍋 Lemon Cultivation Guide</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="lang-bar">
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('lemon','en')">English</button>
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('lemon','ta')">தமிழ்</button>
+          <button class="btn btn-sm btn-voice" onclick="speakContent('lemon')"><i class="bi bi-volume-up-fill"></i> Listen</button>
+          <button class="btn btn-sm btn-stop" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> Stop</button>
+          <span class="voice-note"></span>
+        </div>
+        <div id="lemon-en">
+          <h5>Introduction</h5><p>Lemon is an important citrus fruit crop cultivated widely for its juice and medicinal value. Extremely rich in vitamin C and citric acid.</p>
+          <h5>Scientific Name</h5><p><i>Citrus limon</i> — belongs to the Rutaceae family.</p>
+          <h5>Climate</h5><p>Warm and humid climate. Temperature 20–30 °C. Moderately drought-tolerant. Avoid frost and waterlogging.</p>
+          <h5>Soil</h5><p>Well-drained loamy soil. pH 5.5–7.5. Avoid water stagnation. Good organic content improves yield.</p>
+          <h5>Plantation Season</h5><p>Can be cultivated throughout the year. Moderate irrigation at regular intervals. Fruits harvested 6–8 months after flowering.</p>
+        </div>
+        <div id="lemon-ta" style="display:none">
+          <h5>அறிமுகம்</h5><p>எலுமிச்சை பழம் சாறு மற்றும் மருத்துவ பயன்பாட்டிற்காக பரவலாக வளர்க்கப்படும் சிட்ரஸ் பயிர். வைட்டமின் C மற்றும் சிட்ரிக் அமிலம் மிகவும் நிறைந்தது.</p>
+          <h5>அறிவியல் பெயர்</h5><p><i>Citrus limon</i> — ரூடேசியா குடும்பத்தைச் சேர்ந்தது.</p>
+          <h5>காலநிலை தேவைகள்</h5><p>வெப்பமான மற்றும் ஈரமான காலநிலை. வெப்பநிலை 20–30 °C. பனி மற்றும் நீர் தேங்கல் கூடாது.</p>
+          <h5>மண் வகை</h5><p>நன்கு வடிகட்டப்பட்ட சுருண்ட மண், pH 5.5–7.5.</p>
+          <h5>விதைத்தொடக்க காலம்</h5><p>ஆண்டு முழுவதும் வளர்க்கலாம். மிதமான நீர் தேவை. பூத்தல் நடந்து 6–8 மாதங்களில் பழங்கள் அறுவடை செய்யலாம்.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Strawberry -->
+<div class="modal fade" id="strawberryModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">🍓 Strawberry Cultivation Guide</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="lang-bar">
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('strawberry','en')">English</button>
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('strawberry','ta')">தமிழ்</button>
+          <button class="btn btn-sm btn-voice" onclick="speakContent('strawberry')"><i class="bi bi-volume-up-fill"></i> Listen</button>
+          <button class="btn btn-sm btn-stop" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> Stop</button>
+          <span class="voice-note"></span>
+        </div>
+        <div id="strawberry-en">
+          <h5>Introduction</h5><p>Strawberry is a high-value temperate fruit grown in cooler regions. Rich in vitamin C, antioxidants, manganese, and folate. Popular for fresh consumption, jams, and desserts.</p>
+          <h5>Scientific Name</h5><p><i>Fragaria × ananassa</i> — belongs to the Rosaceae family.</p>
+          <h5>Climate</h5><p>Cool climate, 10–22 °C. High temperatures cause small, soft, and less flavorful fruits. Requires mild winters and cool summers.</p>
+          <h5>Soil Type</h5><p>Sandy loam to loamy soils, well-drained. pH 5.5–6.5. Rich in organic matter. Avoid heavy clay soils.</p>
+          <h5>Plantation Season</h5><p>September–October for winter–spring harvest. Runners planted 20–30 cm apart. Harvested 60–90 days after planting.</p>
+        </div>
+        <div id="strawberry-ta" style="display:none">
+          <h5>அறிமுகம்</h5><p>ஸ்ட்ராபெரி குளிர் பகுதிகளில் வளர்க்கப்படும் அதிக மதிப்பு கொண்ட பழம். வைட்டமின் C, ஆன்டியாக்ஸிடன்ட்கள் மற்றும் மாங்கனீஸ் நிறைந்தது.</p>
+          <h5>அறிவியல் பெயர்</h5><p><i>Fragaria × ananassa</i> — ரோசேசியா குடும்பத்தைச் சேர்ந்தது.</p>
+          <h5>காலநிலை தேவைகள்</h5><p>குளிர்ந்த காலநிலை, 10–22 °C. அதிக வெப்பம் சிறிய மற்றும் சுவையற்ற பழங்களை தரும்.</p>
+          <h5>மண் வகை</h5><p>மணல் சுருண்ட முதல் சுருண்ட மண், நன்கு வடிகட்டப்பட்ட, pH 5.5–6.5.</p>
+          <h5>விதைத்தொடக்க காலம்</h5><p>செப்டம்பர்–அக்டோபரில் நடப்படுகிறது. Runner செடிகள் 20–30 செமீ இடைவெளியில். 60–90 நாட்களில் அறுவடை.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Guava -->
+<div class="modal fade" id="guavaModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">🍏 Guava Cultivation Guide</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="lang-bar">
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('guava','en')">English</button>
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('guava','ta')">தமிழ்</button>
+          <button class="btn btn-sm btn-voice" onclick="speakContent('guava')"><i class="bi bi-volume-up-fill"></i> Listen</button>
+          <button class="btn btn-sm btn-stop" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> Stop</button>
+          <span class="voice-note"></span>
+        </div>
+        <div id="guava-en">
+          <h5>Introduction</h5><p>Guava is a hardy, nutritious fruit crop extremely rich in vitamin C (4× more than orange), dietary fiber, and lycopene. Easy to grow in tropical and subtropical areas.</p>
+          <h5>Scientific Name</h5><p><i>Psidium guajava</i> — belongs to the Myrtaceae family.</p>
+          <h5>Climate</h5><p>Tropical and subtropical, 20–35 °C. Tolerates drought and a wide temperature range. Full sunlight preferred.</p>
+          <h5>Soil Type</h5><p>Grows in diverse soils: sandy, loamy, or clay. pH 4.5–8.2. Tolerates poor soils better than most fruit crops.</p>
+          <h5>Plantation Season</h5><p>Year-round planting possible. Spacing 5–8 m between trees. Fruits harvested 4–5 months after flowering.</p>
+        </div>
+        <div id="guava-ta" style="display:none">
+          <h5>அறிமுகம்</h5><p>கொய்யா வைட்டமின் C (ஆரஞ்சுவை விட 4 மடங்கு அதிகம்), நார்ச்சத்து மற்றும் லைகோப்பீன் நிறைந்த ஊட்டமிக்க பழம்.</p>
+          <h5>அறிவியல் பெயர்</h5><p><i>Psidium guajava</i> — மிர்டேசியா குடும்பத்தைச் சேர்ந்தது.</p>
+          <h5>காலநிலை தேவைகள்</h5><p>வெப்பமண்டல மற்றும் உப-வெப்பமண்டல சூழல், 20–35 °C. வறட்சியை நன்கு தாங்கும். முழு சூரிய ஒளி சிறந்தது.</p>
+          <h5>மண் வகை</h5><p>மணல், சுருண்ட, அல்லது களிமண் உட்பட பல வகை மண்ணில் வளரும். pH 4.5–8.2.</p>
+          <h5>விதைத்தொடக்க காலம்</h5><p>ஆண்டு முழுவதும் நடலாம். மரங்களுக்கு 5–8 மீ இடைவெளி. பூத்தல் நடந்து 4–5 மாதங்களில் அறுவடை.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Watermelon -->
+<div class="modal fade" id="watermelonModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">🍉 Watermelon Cultivation Guide</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="lang-bar">
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('watermelon','en')">English</button>
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('watermelon','ta')">தமிழ்</button>
+          <button class="btn btn-sm btn-voice" onclick="speakContent('watermelon')"><i class="bi bi-volume-up-fill"></i> Listen</button>
+          <button class="btn btn-sm btn-stop" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> Stop</button>
+          <span class="voice-note"></span>
+        </div>
+        <div id="watermelon-en">
+          <h5>Introduction</h5><p>Watermelon is a popular summer fruit crop known for its large, juicy, sweet red flesh and high water content (about 92%). It is rich in vitamins A and C, lycopene, and potassium. It helps keep the body hydrated and cool during hot seasons.</p>
+          <h5>Scientific Name</h5><p><i>Citrullus lanatus</i> — belongs to the Cucurbitaceae family, which also includes cucumber, pumpkin, and muskmelon.</p>
+          <h5>Climate Requirements</h5><p>Watermelon grows best in warm to hot climates with temperatures between 25–35 °C. It requires long sunny days, low humidity, and dry conditions during fruit ripening. Frost and excessive rainfall are harmful.</p>
+          <h5>Soil Type</h5><p>Prefers well-drained, sandy loam to loamy soils rich in organic matter. Ideal pH is 6.0–7.0. Loose, deep soils allow good vine and root development.</p>
+          <h5>Plantation Season</h5><p>Sown in summer (February–April) in plains and year-round in tropical regions. Seeds sown directly or seedlings transplanted at spacing of 1.5–2.5 m between plants and 2–3 m between rows.</p>
+        </div>
+        <div id="watermelon-ta" style="display:none">
+          <h5>அறிமுகம்</h5><p>தர்பூசணி கோடை காலத்தின் பிரபலமான பழமாகும். இதன் பெரிய, சாறு நிறைந்த, இனிப்பான சிவப்பு காமிர்கள் மற்றும் அதிக நீர் சத்து (சுமார் 92%) குறிப்பிடத்தக்கது. வைட்டமின் A, C, லைகோப்பீன் மற்றும் பொட்டாசியம் நிறைந்தது. வெப்பமான காலங்களில் உடலை குளிர்ச்சியாக வைக்க உதவுகிறது.</p>
+          <h5>அறிவியல் பெயர்</h5><p><i>Citrullus lanatus</i> — குக்கர்பிட்டேசியா குடும்பத்தைச் சேர்ந்தது. இதே குடும்பத்தில் வெள்ளரி, பூசணி மற்றும் முலாம்பழம் உள்ளன.</p>
+          <h5>காலநிலை தேவைகள்</h5><p>தர்பூசணி வெப்பமான முதல் சூடான சூழலில் சிறந்த முறையில் வளரும். வெப்பநிலை 25–35 °C இடையே இருக்க வேண்டும். நீண்ட சூரிய ஒளி நாட்கள், குறைந்த ஈரப்பதம் மற்றும் பழம் பழுக்கும்போது வறண்ட சூழல் தேவை. பனி மற்றும் அதிக மழை தீங்கு செய்யும்.</p>
+          <h5>மண் வகை</h5><p>நன்கு வடிகட்டப்பட்ட மணல் சுருண்ட மண் விரும்புகிறது. சிறந்த pH 6.0–7.0. தளர்ந்த, ஆழமான மண் கொடிகள் மற்றும் வேர்கள் நன்கு வளர உதவும்.</p>
+          <h5>விதைத்தொடக்க காலம்</h5><p>கோடையில் (பிப்ரவரி–ஏப்ரல்) சமவெளிகளில் விதைக்கப்படுகிறது. வெப்பமண்டல பகுதிகளில் ஆண்டு முழுவதும் வளர்க்கலாம். செடிகளுக்கு இடையில் 1.5–2.5 மீ மற்றும் வரிசைகளுக்கு 2–3 மீ இடைவெளி.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Pumpkin -->
+<div class="modal fade" id="pumpkinModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">🎃 Pumpkin Cultivation Guide</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="lang-bar">
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('pumpkin','en')">English</button>
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('pumpkin','ta')">தமிழ்</button>
+          <button class="btn btn-sm btn-voice" onclick="speakContent('pumpkin')"><i class="bi bi-volume-up-fill"></i> Listen</button>
+          <button class="btn btn-sm btn-stop" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> Stop</button>
+          <span class="voice-note"></span>
+        </div>
+        <div id="pumpkin-en">
+          <h5>Introduction</h5><p>Pumpkin is a popular vegetable and fruit crop grown for its large, fleshy fruits. It is rich in beta-carotene (vitamin A), vitamins C and E, potassium, and dietary fiber. Pumpkin is used in curries, soups, sweets, and as animal feed. The seeds are also edible and nutritious.</p>
+          <h5>Scientific Name</h5><p><i>Cucurbita moschata / Cucurbita maxima</i> — belongs to the Cucurbitaceae family, along with watermelon, cucumber, and bottle gourd.</p>
+          <h5>Climate Requirements</h5><p>Pumpkin grows best in warm climates with temperatures between 20–30 °C. It requires full sunlight, moderate rainfall, and warm nights. It is sensitive to frost but tolerates dry conditions moderately well.</p>
+          <h5>Soil Type</h5><p>Prefers well-drained, fertile loamy soils rich in organic matter. Ideal pH is 6.0–7.5. Sandy loam soils with good moisture retention are ideal for high yield.</p>
+          <h5>Plantation Season</h5><p>Sown in Kharif (June–July) and summer (February–March). Seeds sown directly in pits at 2–3 m spacing. Vines spread widely so adequate spacing is important.</p>
+        </div>
+        <div id="pumpkin-ta" style="display:none">
+          <h5>அறிமுகம்</h5><p>பூசணிக்காய் பெரிய, சதைப்பற்றுள்ள பழங்களுக்காக வளர்க்கப்படும் பிரபலமான காய்கறி மற்றும் பழ பயிர். β-காரோட்டின் (வைட்டமின் A), வைட்டமின் C, E, பொட்டாசியம் மற்றும் நார்ச்சத்து நிறைந்தது. கறிகள், சூப், இனிப்புகள் மற்றும் கால்நடை தீவனமாகவும் பயன்படுகிறது. விதைகளும் சாப்பிடக்கூடியதாகவும் ஊட்டமிக்கதாகவும் உள்ளன.</p>
+          <h5>அறிவியல் பெயர்</h5><p><i>Cucurbita moschata / Cucurbita maxima</i> — குக்கர்பிட்டேசியா குடும்பத்தைச் சேர்ந்தது. இதே குடும்பத்தில் தர்பூசணி, வெள்ளரி மற்றும் சுரைக்காய் உள்ளன.</p>
+          <h5>காலநிலை தேவைகள்</h5><p>பூசணிக்காய் வெப்பமான சூழலில் சிறந்த முறையில் வளரும். வெப்பநிலை 20–30 °C இடையே இருக்க வேண்டும். முழு சூரிய ஒளி, மிதமான மழை மற்றும் வெப்பமான இரவுகள் தேவை. பனிக்கு உணர்வுடையது ஆனால் வறட்சியை மிதமாக தாங்கும்.</p>
+          <h5>மண் வகை</h5><p>நன்கு வடிகட்டப்பட்ட, ஊட்டச்சத்துள்ள சுருண்ட மண் விரும்புகிறது. சிறந்த pH 6.0–7.5. நல்ல ஈரப்பதம் தக்கவைக்கும் மணல் சுருண்ட மண் அதிக விளைச்சலுக்கு ஏற்றது.</p>
+          <h5>விதைத்தொடக்க காலம்</h5><p>கரிஃப் (ஜூன்–ஜூலை) மற்றும் கோடை (பிப்ரவரி–மார்ச்) பருவங்களில் விதைக்கப்படுகிறது. குழிகளில் 2–3 மீ இடைவெளியில் நேரடியாக விதைக்கப்படுகிறது. கொடிகள் அகலமாக பரவுவதால் போதுமான இடைவெளி அவசியம்.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Watermelon -->
+<div class="modal fade" id="watermelonModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">🍉 Watermelon Cultivation Guide</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="lang-bar">
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('watermelon','en')">English</button>
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('watermelon','ta')">தமிழ்</button>
+          <button class="btn btn-sm btn-voice" onclick="speakContent('watermelon')"><i class="bi bi-volume-up-fill"></i> Listen</button>
+          <button class="btn btn-sm btn-stop" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> Stop</button>
+          <span class="voice-note"></span>
+        </div>
+        <div id="watermelon-en">
+          <h5>Introduction</h5><p>Watermelon is a popular summer fruit known for its refreshing, sweet, and juicy red flesh. It is rich in vitamins A and C, lycopene, and water content (92%), making it an excellent fruit for hydration and heat relief.</p>
+          <h5>Scientific Name</h5><p><i>Citrullus lanatus</i> — belongs to the Cucurbitaceae family, along with cucumber, pumpkin, and muskmelon.</p>
+          <h5>Climate Requirements</h5><p>Watermelon grows best in warm, sunny climates with temperatures between 25–35 °C. It requires a long, warm growing season with plenty of sunshine. Frost and cold temperatures are harmful to the plant.</p>
+          <h5>Soil Type</h5><p>Prefers well-drained, sandy loam soils rich in organic matter. Slightly acidic to neutral soil with pH 6.0–7.0 is ideal. Good drainage is essential to prevent root rot.</p>
+          <h5>Plantation Season</h5><p>Sown in February–March (summer crop) or June–July (Kharif crop) in tropical regions. Seeds sown directly or transplanted. Spacing of 2–3 m between plants ensures healthy vine growth and fruit development.</p>
+        </div>
+        <div id="watermelon-ta" style="display:none">
+          <h5>அறிமுகம்</h5><p>தர்பூசணி கோடை காலத்தில் விரும்பி சாப்பிடப்படும் பிரபலமான பழம். இனிப்பான, சாறு நிறைந்த சிவப்பு காமிர்கள் மற்றும் 92% நீர்ச்சத்துடன் வைட்டமின் A, C மற்றும் லைகோப்பீன் நிறைந்தது.</p>
+          <h5>அறிவியல் பெயர்</h5><p><i>Citrullus lanatus</i> — குக்கர்பிடேசியா குடும்பத்தைச் சேர்ந்தது. வெள்ளரி, பூசணி மற்றும் முசுக்கட்டை பழம் இதே குடும்பத்தில் உள்ளன.</p>
+          <h5>காலநிலை தேவைகள்</h5><p>தர்பூசணி வெப்பமான, சூரிய ஒளி மிக்க காலநிலையில் சிறந்த முறையில் வளரும். வெப்பநிலை 25–35 °C இடையே இருக்க வேண்டும். நீண்ட வெப்பமான வளர்ச்சி பருவம் தேவை. பனி மற்றும் குளிர் வெப்பநிலை தாவரத்திற்கு தீங்கு செய்யும்.</p>
+          <h5>மண் வகை</h5><p>நன்கு வடிகட்டப்பட்ட, மணல் சுருண்ட மண் விரும்புகிறது. சிறிது அமிலம் கொண்ட அல்லது நியூட்ரல் மண் (pH 6.0–7.0) சிறந்தது. வேர் அழுகலை தடுக்க நல்ல வடிகட்டல் அவசியம்.</p>
+          <h5>விதைத்தொடக்க காலம்</h5><p>வெப்பமண்டல பகுதியில் பிப்ரவரி–மார்ச் (கோடை பயிர்) அல்லது ஜூன்–ஜூலை (கரிஃப் பயிர்) மாதங்களில் விதைக்கப்படுகிறது. செடிகளுக்கு 2–3 மீ இடைவெளி வைக்கப்படுகிறது.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Pumpkin -->
+<div class="modal fade" id="pumpkinModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">🎃 Pumpkin Cultivation Guide</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="lang-bar">
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('pumpkin','en')">English</button>
+          <button class="btn btn-outline-success btn-sm" onclick="switchLang('pumpkin','ta')">தமிழ்</button>
+          <button class="btn btn-sm btn-voice" onclick="speakContent('pumpkin')"><i class="bi bi-volume-up-fill"></i> Listen</button>
+          <button class="btn btn-sm btn-stop" onclick="stopVoice()"><i class="bi bi-stop-fill"></i> Stop</button>
+          <span class="voice-note"></span>
+        </div>
+        <div id="pumpkin-en">
+          <h5>Introduction</h5><p>Pumpkin is a widely cultivated vegetable and fruit known for its large, fleshy, orange-yellow fruits. It is rich in vitamins A, C, and E, beta-carotene, potassium, and dietary fiber. Pumpkin is used in cooking, soups, curries, sweets, and juices.</p>
+          <h5>Scientific Name</h5><p><i>Cucurbita moschata / Cucurbita pepo</i> — belongs to the Cucurbitaceae family, along with watermelon, cucumber, and bitter gourd.</p>
+          <h5>Climate Requirements</h5><p>Pumpkin grows best in warm climates with temperatures between 20–30 °C. It requires full sunlight and moderate to high rainfall of 60–100 cm. Frost is harmful. It can tolerate slightly dry conditions once established.</p>
+          <h5>Soil Type</h5><p>Grows well in fertile, well-drained loamy or sandy loam soils. Slightly acidic to neutral pH (6.0–7.5) is ideal. Rich organic content improves fruit size and yield.</p>
+          <h5>Plantation Season</h5><p>Sown in Kharif (June–July) or as a summer crop (February–March). Seeds are sown directly in pits or raised beds. Spacing of 2–3 m between plants allows proper vine spread and fruit development.</p>
+        </div>
+        <div id="pumpkin-ta" style="display:none">
+          <h5>அறிமுகம்</h5><p>பூசணிக்காய் பெரிய, சதைப்பிடிப்பான, ஆரஞ்சு-மஞ்சள் பழங்களுக்காக பரவலாக வளர்க்கப்படும் காய்கறி. வைட்டமின் A, C, E, பீட்டா-கரோட்டின், பொட்டாசியம் மற்றும் நார்ச்சத்து நிறைந்தது. சமையல், சூப்கள், கறிகள், இனிப்புகள் மற்றும் சாறுகளில் பயன்படுகிறது.</p>
+          <h5>அறிவியல் பெயர்</h5><p><i>Cucurbita moschata / Cucurbita pepo</i> — குக்கர்பிடேசியா குடும்பத்தைச் சேர்ந்தது. தர்பூசணி, வெள்ளரி மற்றும் பாகற்காய் இதே குடும்பத்தில் உள்ளன.</p>
+          <h5>காலநிலை தேவைகள்</h5><p>பூசணிக்காய் வெப்பமான காலநிலையில் சிறந்த முறையில் வளரும். வெப்பநிலை 20–30 °C இடையே இருக்க வேண்டும். முழு சூரிய ஒளி மற்றும் மிதமான மழை (60–100 செமீ) தேவை. பனி தீங்கு செய்யும்.</p>
+          <h5>மண் வகை</h5><p>ஊட்டச்சத்து நிறைந்த, நன்கு வடிகட்டப்பட்ட சுருண்ட மண்ணில் நன்கு வளரும். சிறிது அமிலம் கொண்ட அல்லது நியூட்ரல் pH (6.0–7.5) சிறந்தது. நல்ல கார்போஹாரிக் உள்ளடக்கம் பழத்தின் அளவு மற்றும் விளைவை மேம்படுத்தும்.</p>
+          <h5>விதைத்தொடக்க காலம்</h5><p>கரிஃப் (ஜூன்–ஜூலை) அல்லது கோடை பயிராக (பிப்ரவரி–மார்ச்) விதைக்கப்படுகிறது. விதைகள் நேரடியாக குழிகளில் அல்லது உயர்த்தப்பட்ட கட்டங்களில் விதைக்கப்படுகின்றன. செடிகளுக்கு 2–3 மீ இடைவெளி வைக்கப்படுகிறது.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ===== UNIFIED FOOTER — paste into every page ===== -->
+<footer style="
+  background: white;
+  color: #e8e4dc;
+  font-family: 'DM Sans', sans-serif;
+  padding: 2rem;
+  text-align: center;
+  border-top: 5px solid #c8a96e;
+  border-bottom: 5px solid #c8a96e;
+  border-color:black;
+  border-radius:20px;
+
+">
+  <p style="font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem; color: black;">
+    Agroveda
+  </p>
+  <p style="font-size: 1.25rem; color: black; margin-bottom: 0.3rem;">
+    📞 <a href="tel:+11234567890" style="color: #888; text-decoration: none;">+1 (123) 456-7890</a>
+  </p>
+  <p style="font-size: 1.25rem; color:black; margin-bottom: 1rem;">
+    ✉️ <a href="mailto:hello@yoursite.com" style="color: #c8a96e; text-decoration: none;">agroveda123@gmail.com</a>
+  </p>
+  <p style="font-size: 1.25rem; color:black;">© 2025 Agroveda. All rights reserved.</p>
+</footer>
+<!-- ===== END FOOTER ===== -->
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ===== Show/Hide category lists =====
+function openCategory(type) {
+  ['crops','vegetables','fruits'].forEach(id => {
+    document.getElementById(id + '-list').style.display = 'none';
+  });
+  const section = document.getElementById(type + '-list');
+  section.style.display = 'block';
+  setTimeout(() => section.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+}
+
+// ===== Open Modal =====
+function openModal(modalId) {
+  const el = document.getElementById(modalId);
+  if (!el) return;
+  // Reset to English when opening
+  const en = el.querySelector('[id$="-en"]');
+  const ta = el.querySelector('[id$="-ta"]');
+  if (en) en.style.display = 'block';
+  if (ta) ta.style.display = 'none';
+  stopVoice();
+  new bootstrap.Modal(el).show();
+}
+
+// ===== Switch Language =====
+function switchLang(crop, lang) {
+  const modal = document.querySelector('.modal.show');
+  if (!modal) return;
+  const en = modal.querySelector(`#${crop}-en`);
+  const ta = modal.querySelector(`#${crop}-ta`);
+  if (!en || !ta) return;
+  stopVoice();
+  if (lang === 'en') {
+    en.style.display = 'block';
+    ta.style.display = 'none';
+  } else {
+    en.style.display = 'none';
+    ta.style.display = 'block';
+  }
+}
+
+// ===== TAMIL TTS using direct audio fetch approach =====
+let audioPlayer = null;
+let ttsQueue = [];
+
+function speakContent(crop) {
+  const modal = document.querySelector('.modal.show');
+  if (!modal) return;
+
+  const en = modal.querySelector(`#${crop}-en`);
+  const ta = modal.querySelector(`#${crop}-ta`);
+
+  let text = '';
+  let isTamil = false;
+
+  if (ta && ta.style.display === 'block') {
+    text = ta.innerText.trim();
+    isTamil = true;
+  } else if (en) {
+    text = en.innerText.trim();
+  }
+
+  if (!text) return;
+  stopVoice();
+
+  if (isTamil) {
+    speakTamil(text);
+  } else {
+    speakEnglish(text);
+  }
+}
+
+// English: Web Speech API works fine everywhere
+function speakEnglish(text) {
+  window.speechSynthesis.cancel();
+  const chunks = chunkText(text, 200);
+  speakEnglishChunk(chunks, 0);
+}
+
+function speakEnglishChunk(chunks, i) {
+  if (i >= chunks.length) return;
+  const utter = new SpeechSynthesisUtterance(chunks[i]);
+  utter.lang = 'en-IN';
+  utter.rate = 0.9;
+  utter.onend = () => speakEnglishChunk(chunks, i + 1);
+  window.speechSynthesis.speak(utter);
+}
+
+// Tamil: Use Google Translate TTS audio URL (plays as audio element)
+function speakTamil(text) {
+  const chunks = chunkText(text, 150); // shorter chunks for gTTS URL limit
+  ttsQueue = [...chunks];
+  playNextTamilChunk();
+}
+
+function playNextTamilChunk() {
+  if (ttsQueue.length === 0) return;
+  const chunk = ttsQueue.shift();
+  // Google Translate TTS — reliable, no API key, supports Tamil
+  const url = 'https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=ta&client=gtx&q=' + encodeURIComponent(chunk);
+  if (audioPlayer) { audioPlayer.pause(); audioPlayer = null; }
+  audioPlayer = new Audio(url);
+  audioPlayer.onended = playNextTamilChunk;
+  audioPlayer.onerror = playNextTamilChunk; // skip bad chunk, play next
+  audioPlayer.play().catch(() => playNextTamilChunk());
+}
+
+function chunkText(text, maxLen) {
+  const words = text.split(' ');
+  const chunks = [];
+  let cur = '';
+  for (const w of words) {
+    if ((cur + ' ' + w).trim().length <= maxLen) {
+      cur = (cur + ' ' + w).trim();
+    } else {
+      if (cur) chunks.push(cur);
+      cur = w;
+    }
+  }
+  if (cur) chunks.push(cur);
+  return chunks;
+}
+
+function stopVoice() {
+  window.speechSynthesis.cancel();
+  ttsQueue = [];
+  if (audioPlayer) { audioPlayer.pause(); audioPlayer.src = ''; audioPlayer = null; }
+}
+
+document.addEventListener('hidden.bs.modal', stopVoice);
+</script>
+<script src="/agroveda-auth.js"></script>
+</body>
+</html>

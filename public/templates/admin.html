@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🌾Agro Veda: Smart Agro Guidance</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#0d1117;color:#e6edf3;min-height:100vh}
+header{background:#161b22;padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #30363d;position:sticky;top:0;z-index:10}
+header h1{color:#58a6ff;font-size:1rem;font-family:'Playfair Display',serif;display:flex;align-items:center;gap:8px}
+header a{color:#58a6ff;font-size:.82rem;text-decoration:none;padding:6px 12px;border:1px solid #30363d;border-radius:6px}
+.wrap{max-width:1180px;margin:24px auto;padding:0 20px}
+.stats-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:22px}
+.stat{background:#161b22;border-radius:12px;padding:18px;border:1px solid #30363d;text-align:center}
+.stat-n{font-size:1.9rem;font-weight:700;color:#58a6ff;font-family:'Playfair Display',serif;line-height:1}
+.stat-l{color:#8b949e;font-size:.73rem;margin-top:5px}
+.notify-box{background:#161b22;border-radius:12px;padding:24px;border:1px solid #1f6feb;margin-bottom:20px}
+.notify-box h2{color:#58a6ff;font-size:.9rem;font-weight:600;margin-bottom:6px}
+.notify-box p{color:#8b949e;font-size:.82rem;margin-bottom:14px;line-height:1.5}
+.ni{width:100%;padding:10px 13px;background:#0d1117;border:1px solid #30363d;border-radius:7px;color:#e6edf3;font-size:.9rem;margin-bottom:10px;font-family:'DM Sans',sans-serif}
+.ni:focus{outline:none;border-color:#58a6ff}
+.nb{background:#238636;color:white;border:none;padding:10px 22px;border-radius:7px;cursor:pointer;font-size:.85rem;font-weight:600;font-family:'DM Sans',sans-serif}
+.nb:hover{background:#2ea043}.nb:disabled{background:#333;cursor:not-allowed}
+#nmsg{margin-top:10px;padding:10px 13px;border-radius:7px;display:none;font-size:.83rem;font-weight:500}
+.nok{background:#1a2e1a;color:#3fb950;border:1px solid #238636}
+.ner{background:#2d1a1a;color:#f85149;border:1px solid #da3633}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:#161b22;border-radius:12px;padding:20px;border:1px solid #30363d;margin-bottom:14px}
+.card h2{color:#c9d1d9;font-size:.85rem;font-weight:600;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid #21262d}
+table{width:100%;border-collapse:collapse;font-size:.78rem}
+th{text-align:left;padding:7px 9px;background:#0d1117;color:#8b949e;font-size:.7rem;text-transform:uppercase;letter-spacing:.5px}
+td{padding:7px 9px;border-bottom:1px solid #21262d;color:#c9d1d9;vertical-align:top}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#1c2128}
+.tag{background:#1c2f4e;color:#58a6ff;padding:2px 7px;border-radius:9px;font-size:.72rem}
+.sent{color:#3fb950;font-weight:600}.failed{color:#f85149}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.bl{width:120px;font-size:.78rem;color:#c9d1d9;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt{flex:1;background:#21262d;border-radius:3px;height:16px;overflow:hidden}
+.bf{background:linear-gradient(90deg,#1f6feb,#58a6ff);height:100%;border-radius:3px}
+.bc{color:#58a6ff;font-weight:700;font-size:.76rem;width:22px}
+.empty{color:#6e7681;font-style:italic;font-size:.8rem;padding:8px 0;text-align:center}
+@media(max-width:900px){.stats-grid{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}}
+@media(max-width:480px){header{padding:0 16px}.wrap{padding:0 12px}}
+</style>
+</head>
+<body>
+
+<!-- CHANGE THIS -->
+<header>
+  <h1>📊 Admin Dashboard — 🌾AgroVeda</h1>
+  <a href="/logout" onclick="return confirmLogout()">🚪 Logout</a>
+</header>
+<div class="wrap" id="dash">
+  <p style="color:#8b949e;text-align:center;padding:50px">Loading dashboard...</p>
+</div>
+
+<script>
+function confirmLogout() {
+  if (confirm('Are you sure you want to logout?')) {
+    window.location.href = '/logout';
+  }
+  return false;
+}
+async function load(){
+  let s;
+  try{s=await(await fetch('/api/stats')).json();}
+  catch(e){document.getElementById('dash').innerHTML='<p style="color:#f85149;text-align:center;padding:40px">Failed to load stats.</p>';return;}
+  const hp=s.total_feedback>0?Math.round(s.helpful_count/s.total_feedback*100):0;
+  const cards=[
+    {n:s.total_schemes||0,l:'TN Schemes'},{n:s.registered_farmers||0,l:'Registered'},
+    {n:s.total_searches||0,l:'Searches'},{n:s.total_feedback||0,l:'Feedbacks'},
+    {n:hp+'%',l:'Helpful Rate'},{n:s.emails_sent||0,l:'Emails Sent'}
+  ].map(c=>`<div class="stat"><div class="stat-n">${c.n}</div><div class="stat-l">${c.l}</div></div>`).join('');
+  const maxP=(s.top_problems&&s.top_problems[0])?s.top_problems[0].count:1;
+  const bars=(s.top_problems||[]).map(r=>`<div class="bar-row"><span class="bl">${r.problem}</span><div class="bt"><div class="bf" style="width:${Math.round(r.count/maxP*100)}%"></div></div><span class="bc">${r.count}</span></div>`).join('')||'<p class="empty">No data yet</p>';
+  const tops=(s.top_schemes||[]).map((r,i)=>`<tr><td>${i+1}</td><td>${(r.scheme_name||'—').substring(0,38)}</td><td><span class="tag">${r.cnt||0}x</span></td></tr>`).join('')||'<tr><td colspan="3" class="empty">No data</td></tr>';
+  const fl=(s.farmers_list||[]).map(r=>`<tr><td><strong>${r.name}</strong></td><td style="color:#8b949e">${r.email}</td><td>${r.farmer_type||'—'}</td><td>${r.caste||'—'}</td><td>${r.problem||'—'}</td><td style="color:#6e7681;font-size:.72rem">${(r.registered_at||'').toString().substring(0,16)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">No farmers registered yet</td></tr>';
+  const nl=(s.notifications_list||[]).map(r=>`<tr><td>${r.farmer_name||'—'}</td><td style="color:#8b949e">${r.farmer_email}</td><td>${(r.scheme_name||'').substring(0,30)}…</td><td><span class="tag">${r.match_pct}%</span></td><td class="${r.status==='sent'?'sent':r.status==='failed'?'failed':''}">${r.status}</td><td style="color:#6e7681;font-size:.72rem">${(r.sent_at||'').toString().substring(0,16)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">No notifications yet</td></tr>';
+  const rl=(s.recent_searches||[]).map(r=>`<tr><td>${r.age||'—'}</td><td>${r.gender||'—'}</td><td>${r.caste||'—'}</td><td>${r.farmer_type||'—'}</td><td>${r.problem||'—'}</td><td><span class="tag">${r.result_count}</span></td><td style="color:#6e7681;font-size:.72rem">${(r.searched_at||'').toString().substring(0,16)}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">No searches yet</td></tr>';
+  document.getElementById('dash').innerHTML=`
+    <div class="stats-grid">${cards}</div>
+    <div class="notify-box">
+      <h2>📧 Send Email Notification</h2>
+      <p>Enter a scheme name → ML checks all registered farmers → emails only eligible ones (match ≥ 45%)</p>
+      <input class="ni" id="nScheme" placeholder="e.g. Distress Relief Scheme or Micro Nutrient Spray">
+      <button class="nb" id="nb" onclick="notify()">📧 Check &amp; Send Emails</button>
+      <div id="nmsg"></div>
+    </div>
+    <div class="card">
+<h2>➕ Add New Government Scheme</h2>
+<p style="color:#8b949e;font-size:.8rem;margin-bottom:14px;line-height:1.6">Fill in the scheme details and eligibility filters. AgroVeda will automatically check all registered farmers and email eligible ones.</p>
+
+<input class="ni" id="scheme_name" placeholder="Scheme Name *">
+
+<div class="two">
+<input class="ni" id="min_age" placeholder="Min Age" type="number">
+<input class="ni" id="max_age" placeholder="Max Age" type="number">
+</div>
+
+<input class="ni" id="income_limit" placeholder="Max Income Limit (₹)" type="number">
+
+<div class="two">
+<input class="ni" id="caste_categories" placeholder="Caste Categories (SC,ST,OBC,ALL)">
+<input class="ni" id="target_gender" placeholder="Gender (Male / Female / All)">
+</div>
+
+<input class="ni" id="farmer_types" placeholder="Farmer Types (Small, Marginal, All)">
+<input class="ni" id="problems_addressed" placeholder="Problems Addressed / Eligibility Criteria">
+
+<textarea class="ni" id="description" placeholder="Description"></textarea>
+<textarea class="ni" id="benefits" placeholder="Benefits offered by this scheme"></textarea>
+
+<input class="ni" id="apply_link" placeholder="Apply Link (default: myscheme.gov.in)">
+
+<button class="nb" id="addSchemeBtn" onclick="addScheme()">🚀 Add Scheme &amp; Notify Eligible Farmers</button>
+
+<div id="scheme_msg"></div>
+
+<!-- Result summary (shown after submission) -->
+<div id="scheme_result" style="display:none;margin-top:16px">
+  <div style="background:#0d1f0d;border:1px solid #238636;border-radius:9px;padding:14px 16px;margin-bottom:12px">
+    <strong id="res_scheme_name" style="color:#3fb950;font-size:.92rem"></strong>
+    <span style="color:#6e7681;font-size:.8rem"> saved to database.</span>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px">
+    <div style="background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:12px;text-align:center">
+      <div id="res_total" style="font-size:1.5rem;font-weight:700;color:#58a6ff;font-family:'Playfair Display',serif">0</div>
+      <div style="color:#8b949e;font-size:.72rem;margin-top:3px">Checked</div>
+    </div>
+    <div style="background:#0d1f0d;border:1px solid #238636;border-radius:8px;padding:12px;text-align:center">
+      <div id="res_sent" style="font-size:1.5rem;font-weight:700;color:#3fb950;font-family:'Playfair Display',serif">0</div>
+      <div style="color:#8b949e;font-size:.72rem;margin-top:3px">Emails Sent</div>
+    </div>
+    <div style="background:#1a1400;border:1px solid #9e6a03;border-radius:8px;padding:12px;text-align:center">
+      <div id="res_notel" style="font-size:1.5rem;font-weight:700;color:#e3b341;font-family:'Playfair Display',serif">0</div>
+      <div style="color:#8b949e;font-size:.72rem;margin-top:3px">Not Eligible</div>
+    </div>
+    <div style="background:#2d1a1a;border:1px solid #da3633;border-radius:8px;padding:12px;text-align:center">
+      <div id="res_fail" style="font-size:1.5rem;font-weight:700;color:#f85149;font-family:'Playfair Display',serif">0</div>
+      <div style="color:#8b949e;font-size:.72rem;margin-top:3px">Failed</div>
+    </div>
+  </div>
+  <div id="res_eligible_wrap" style="display:none">
+    <p style="color:#8b949e;font-size:.78rem;margin-bottom:8px;font-weight:600">👨‍🌾 ELIGIBLE FARMERS NOTIFIED</p>
+    <table>
+      <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Match %</th><th>Status</th></tr></thead>
+      <tbody id="res_eligible_body"></tbody>
+    </table>
+  </div>
+</div>
+
+</div>
+    <div class="two">
+      <div class="card"><h2>📊 Searches by Need</h2>${bars}</div>
+      <div class="card"><h2>⭐ Top Rated Schemes</h2><table><tr><th>#</th><th>Scheme</th><th>Count</th></tr>${tops}</table></div>
+    </div>
+    <div class="card"><h2>👨‍🌾 Registered Farmers (${s.registered_farmers||0})</h2>
+      <table><tr><th>Name</th><th>Email</th><th>Type</th><th>Caste</th><th>Need</th><th>Registered</th></tr>${fl}</table></div>
+    <div class="card"><h2>📧 Email Log (${s.emails_sent||0} sent)</h2>
+      <table><tr><th>Farmer</th><th>Email</th><th>Scheme</th><th>Match%</th><th>Status</th><th>Time</th></tr>${nl}</table></div>
+    <div class="card"><h2>🔍 Recent Searches</h2>
+      <table><tr><th>Age</th><th>Gender</th><th>Caste</th><th>Farming</th><th>Need</th><th>Results</th><th>Time</th></tr>${rl}</table></div>`;
+}
+async function notify(){
+  const sc=document.getElementById('nScheme').value.trim();
+  const msg=document.getElementById('nmsg'),btn=document.getElementById('nb');
+  if(!sc){msg.style.display='block';msg.className='ner';msg.textContent='⚠️ Enter scheme name';return;}
+  btn.disabled=true;btn.textContent='⏳ Sending...';
+  msg.style.display='block';msg.className='nok';msg.textContent='⏳ Checking farmers and sending emails...';
+  const d=await(await fetch('/api/notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scheme_name:sc})})).json();
+  btn.disabled=false;btn.textContent='📧 Check & Send Emails';
+  if(d.error){msg.className='ner';msg.textContent='❌ '+d.error;return;}
+  msg.className='nok';
+  msg.textContent=`✅ Done! ${d.sent} sent | ${d.not_eligible} not eligible | ${d.failed} failed | ${d.total_checked} checked`;
+  setTimeout(load,2000);
+}async function addScheme(){
+  const name = document.getElementById("scheme_name").value.trim();
+  const msg  = document.getElementById("scheme_msg");
+  const btn  = document.getElementById("addSchemeBtn");
+
+  if(!name){
+    msg.style.display="block"; msg.className="ner";
+    msg.textContent="⚠️ Scheme name is required."; return;
+  }
+
+  btn.disabled=true; btn.textContent="⏳ Saving & checking farmers...";
+  msg.style.display="none";
+  document.getElementById("scheme_result").style.display="none";
+
+  const data={
+    scheme_name:      name,
+    min_age:          document.getElementById("min_age").value||null,
+    max_age:          document.getElementById("max_age").value||null,
+    income_limit:     document.getElementById("income_limit").value||null,
+    caste_categories: document.getElementById("caste_categories").value,
+    target_gender:    document.getElementById("target_gender").value,
+    farmer_types:     document.getElementById("farmer_types").value,
+    problems_addressed:document.getElementById("problems_addressed").value,
+    description:      document.getElementById("description").value,
+    benefits:         document.getElementById("benefits").value,
+    apply_link:       document.getElementById("apply_link").value||"https://www.myscheme.gov.in"
+  };
+
+  try{
+    const res = await fetch('/api/add_scheme',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(data)
+    });
+    const d = await res.json();
+
+    if(!d.success){
+      msg.style.display="block"; msg.className="ner";
+      msg.textContent="❌ "+(d.error||"Failed to add scheme."); return;
+    }
+
+    // Show success banner
+    msg.style.display="block"; msg.className="nok";
+    msg.textContent=`✅ "${d.scheme_name}" added! ${d.emails_sent} email(s) sent to eligible farmers.`;
+
+    // Populate result card
+    document.getElementById("res_scheme_name").textContent = d.scheme_name;
+    document.getElementById("res_total").textContent  = d.total_farmers;
+    document.getElementById("res_sent").textContent   = d.emails_sent;
+    document.getElementById("res_notel").textContent  = d.not_eligible;
+    document.getElementById("res_fail").textContent   = d.emails_failed;
+
+    const list = d.eligible_list||[];
+    if(list.length){
+      document.getElementById("res_eligible_body").innerHTML = list.map((f,i)=>`
+        <tr>
+          <td>${i+1}</td>
+          <td>${f.name||"—"}</td>
+          <td style="color:#8b949e">${f.email}</td>
+          <td><span class="tag">${f.match}%</span></td>
+          <td class="${f.status==='sent'?'sent':'failed'}">${f.status}</td>
+        </tr>`).join("");
+      document.getElementById("res_eligible_wrap").style.display="block";
+    } else {
+      document.getElementById("res_eligible_wrap").style.display="none";
+    }
+    document.getElementById("scheme_result").style.display="block";
+
+    // Reset form fields
+    ["scheme_name","min_age","max_age","income_limit","caste_categories",
+     "target_gender","farmer_types","problems_addressed","description",
+     "benefits","apply_link"].forEach(id=>{ document.getElementById(id).value=""; });
+
+    setTimeout(load, 2000);
+
+  }catch(e){
+    msg.style.display="block"; msg.className="ner";
+    msg.textContent="❌ Network error: "+e.message;
+  }finally{
+    btn.disabled=false; btn.textContent="🚀 Add Scheme & Notify Eligible Farmers";
+  }
+}
+load();setInterval(load,30000);
+</script>
+<script>window.AV_ADMIN_ONLY = true;</script>
+<script src="/agroveda-auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>🌾Agro Veda: Smart Agro Guidance</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+ <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/style.css">
+<style>
+     /* ===== Global Page Background ===== */
+.page-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+
+  /* 👇 Change this path to your image */
+  background-image: url("https://i.pinimg.com/1200x/03/31/a3/0331a3ddb8c5e744b2ec005c23ea9cbc.jpg");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  /* Blur + transparency */
+  filter: blur(0px);
+  opacity: 0.80;
+
+  z-index: -1;
+}
+/* ── EXACT THEME FROM weather.html ── */
+:root{
+  --green:      #16a34a;
+  --green-mid:  #22c55e;
+  --green-lt:   #86efac;
+  --green-pale: #f0fdf4;
+  --green-pale2:#dcfce7;
+  --gold:       #f59e0b;
+  --red:        #ef4444;
+  --text:       #14532d;
+  --text-mid:   #166534;
+  --border:     #bbf7d0;
+  --shadow:     0 4px 20px rgba(22,163,74,0.10);
+  --shadow-md:  0 8px 40px rgba(22,163,74,0.14);
+  --r:          14px;
+  --r-sm:       10px;
+}
+*{font-family:'Nunito',sans-serif;box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--green-pale);color:var(--text);min-height:100vh;}
+
+/* NAVBAR */
+.custom-navbar{background:#fff!important;border-bottom:2px solid var(--green-pale2);box-shadow:0 2px 16px rgba(22,163,74,0.08);}
+.custom-navbar .navbar-brand{font-family:'Playfair Display',serif;color:var(--green)!important;font-size:1.35rem;font-weight:900;}
+.custom-navbar .nav-link{color:var(--text-mid)!important;font-weight:700;font-size:0.9rem;}
+.custom-navbar .nav-link:hover,.custom-navbar .nav-link.active{color:var(--green)!important;}
+.btn-nav{background:var(--green);color:#fff!important;border-radius:8px;padding:7px 20px;font-weight:800;font-size:0.88rem;}
+.btn-nav:hover{background:#15803d!important;color:#fff!important;}
+
+/* PAGE HEADER */
+.page-header{
+  background:linear-gradient(135deg,#f0fdf4 0%,#dcfce7 50%,#bbf7d0 100%);
+  border-bottom:2px solid var(--green-pale2);
+  padding:110px 0 60px;text-align:center;
+}
+.badge-pill{background:var(--green);color:#fff;padding:6px 20px;border-radius:20px;font-size:0.75rem;font-weight:800;letter-spacing:1px;display:inline-block;margin-bottom:16px;text-transform:uppercase;}
+.page-header h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3.2rem);font-weight:900;color:var(--text);margin-bottom:12px;}
+.page-header h1 span{color:var(--green);}
+.page-header p{color:var(--text-mid);max-width:520px;margin:0 auto;font-size:1rem;font-weight:600;line-height:1.7;}
+
+/* SECTION LABEL */
+.section-label{display:flex;align-items:center;gap:10px;font-size:0.73rem;font-weight:800;color:var(--green);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:14px;}
+.section-label::after{content:'';flex:1;height:2px;background:var(--green-pale2);}
+
+/* STEP FLOW */
+.step-flow{display:flex;margin-bottom:28px;background:#fff;border:2px solid var(--green-pale2);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);}
+.step-item{flex:1;padding:14px 8px;text-align:center;font-size:0.73rem;font-weight:800;color:var(--green-lt);border-right:2px solid var(--green-pale2);transition:all .3s;}
+.step-item:last-child{border-right:none;}
+.step-item.done{color:var(--green);background:var(--green-pale);}
+.step-item.active{color:#fff;background:var(--green);}
+.step-num{display:block;font-size:1.1rem;margin-bottom:3px;}
+
+/* CARDS */
+.search-card{background:#fff;border:2px solid var(--green-pale2);border-radius:var(--r);padding:28px;margin-bottom:22px;box-shadow:var(--shadow-md);}
+.search-card label{font-size:0.72rem;font-weight:800;color:var(--text-mid);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;display:block;}
+.search-card input,.search-card select{background:var(--green-pale);border:2px solid var(--green-pale2);color:var(--text);border-radius:var(--r-sm);padding:11px 14px;width:100%;font-family:'Nunito',sans-serif;font-size:0.93rem;font-weight:600;outline:none;transition:all .2s;}
+.search-card input:focus,.search-card select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(22,163,74,0.12);background:#fff;}
+.search-card input::placeholder{color:var(--green-lt);}
+
+/* LOCATION TABS */
+.loc-tab{padding:8px 20px;border-radius:30px;cursor:pointer;font-size:0.82rem;font-weight:800;border:2px solid var(--border);background:#fff;color:var(--text-mid);transition:all .2s;font-family:'Nunito',sans-serif;}
+.loc-tab.active{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 4px 14px rgba(22,163,74,0.30);}
+
+/* MAP */
+#mapContainer{display:none;border-radius:var(--r-sm);overflow:hidden;border:2px solid var(--border);margin-bottom:14px;box-shadow:var(--shadow);position:relative;}
+#leafletMap{height:260px;}
+.map-hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.95);color:var(--green);padding:6px 16px;border-radius:20px;font-size:0.78rem;font-weight:800;z-index:1000;pointer-events:none;white-space:nowrap;border:2px solid var(--border);box-shadow:var(--shadow);}
+
+/* BUTTONS */
+.btn-success-custom{background:var(--green);border:none;color:#fff;padding:12px 0;border-radius:var(--r-sm);font-family:'Nunito',sans-serif;font-size:0.93rem;font-weight:800;cursor:pointer;width:100%;transition:all .2s;box-shadow:0 4px 16px rgba(22,163,74,0.28);}
+.btn-success-custom:hover{background:#15803d;transform:translateY(-1px);box-shadow:0 6px 20px rgba(22,163,74,0.38);}
+.btn-success-custom:disabled{background:var(--green-lt);box-shadow:none;transform:none;cursor:not-allowed;}
+.btn-gps{background:var(--green-pale2);border:2px solid var(--green-lt);color:var(--green);border-radius:var(--r-sm);padding:11px 16px;cursor:pointer;font-size:0.88rem;font-weight:800;white-space:nowrap;transition:all .2s;font-family:'Nunito',sans-serif;}
+.btn-gps:hover{background:var(--green);color:#fff;border-color:var(--green);}
+
+/* LOC BAR */
+.loc-bar{display:none;align-items:center;gap:10px;background:var(--green-pale2);border:2px solid var(--green-lt);border-radius:var(--r-sm);padding:11px 18px;font-size:0.87rem;color:var(--green);font-weight:700;margin-bottom:20px;}
+
+/* SPINNER / ERROR */
+.spinner-green{width:40px;height:40px;border:3px solid var(--green-pale2);border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px;}
+.loading-panel{display:none;text-align:center;padding:50px 0;}
+.loading-panel p{color:var(--text-mid);font-size:0.93rem;font-weight:700;margin:0;}
+.error-bar{background:#fef2f2;border:2px solid #fca5a5;border-radius:var(--r-sm);padding:13px 18px;color:#991b1b;font-size:0.88rem;font-weight:700;display:none;margin-bottom:16px;}
+
+/* LOCATION SUITABILITY CARD */
+.suit-card{background:#fff;border:2px solid var(--green-pale2);border-radius:var(--r);padding:24px;margin-bottom:22px;box-shadow:var(--shadow-md);}
+.grade-badge{width:80px;height:80px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:900;border:3px solid currentColor;flex-shrink:0;}
+.grade-A,.grade-B{color:var(--green);background:var(--green-pale);}
+.grade-C{color:var(--gold);background:#fffbeb;}
+.grade-D{color:#f97316;background:#fff7ed;}
+.grade-F{color:var(--red);background:#fef2f2;}
+
+/* DATA CHIPS */
+.data-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:22px;}
+.data-chip{background:#fff;border:2px solid var(--green-pale2);border-radius:var(--r-sm);padding:14px;box-shadow:var(--shadow);}
+.dc-lbl{font-size:0.62rem;font-weight:800;color:var(--text-mid);text-transform:uppercase;letter-spacing:0.7px;margin-bottom:4px;}
+.dc-val{font-size:1.15rem;font-weight:900;color:var(--text);}
+.dc-src{font-size:0.58rem;color:var(--green-lt);margin-top:4px;font-style:italic;}
+
+/* WEATHER CARDS */
+.weather-card{background:#fff;border:2px solid var(--border);border-radius:var(--r);padding:18px 10px 12px;text-align:center;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;box-shadow:var(--shadow);}
+.weather-card:hover{transform:translateY(-4px);border-color:var(--green-lt);box-shadow:var(--shadow-md);}
+.weather-card.best-card{border-color:var(--gold)!important;box-shadow:0 0 0 2px rgba(245,158,11,0.25),var(--shadow);}
+.weather-card.worst-card{border-color:#fca5a5!important;}
+.weather-card.selected-card{border-color:var(--green)!important;background:var(--green-pale);}
+.day-label{position:absolute;top:0;left:0;right:0;font-size:0.6rem;font-weight:800;text-align:center;padding:3px;letter-spacing:0.5px;}
+.best-label{background:var(--gold);color:#fff;}
+.worst-label{background:#fca5a5;color:#991b1b;}
+.wc-day{font-size:0.72rem;font-weight:800;color:var(--text-mid);letter-spacing:0.5px;margin-top:10px;}
+.wc-date{font-size:0.68rem;color:var(--green-lt);margin-bottom:6px;}
+.wc-temp{font-size:1.1rem;font-weight:900;color:var(--text);}
+.wc-badge{font-size:0.68rem;font-weight:800;padding:3px 10px;border-radius:20px;display:inline-block;margin-top:5px;}
+.badge-suitable{background:var(--green-pale2);color:var(--green);}
+.badge-moderate{background:#fef3c7;color:#92400e;}
+.badge-unsuitable{background:#fef2f2;color:#991b1b;}
+.badge-neutral{background:var(--green-pale2);color:var(--text-mid);}
+
+/* CROP SEARCH */
+.crop-search-wrap{position:relative;}
+#cropDropdown{position:absolute;top:100%;left:0;right:0;background:#fff;border:2px solid var(--green);border-top:none;border-radius:0 0 var(--r-sm) var(--r-sm);max-height:280px;overflow-y:auto;z-index:500;display:none;box-shadow:var(--shadow-md);}
+.crop-opt{padding:10px 16px;cursor:pointer;font-size:0.88rem;font-weight:700;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--green-pale2);transition:background .15s;}
+.crop-opt:hover{background:var(--green-pale);}
+.season-chip{font-size:0.62rem;font-weight:800;padding:2px 9px;border-radius:10px;letter-spacing:0.4px;}
+.chip-kharif{background:#dbeafe;color:#1e40af;}
+.chip-rabi{background:#ede9fe;color:#5b21b6;}
+.chip-zaid{background:var(--green-pale2);color:var(--green);}
+.chip-flex{background:#fef3c7;color:#92400e;}
+
+/* CROP SELECTED BANNER */
+.crop-selected-bar{display:none;padding:16px 20px;background:var(--green);color:#fff;border-radius:var(--r-sm);margin-bottom:20px;animation:fadeUp .3s ease;}
+.csb-name{font-family:'Playfair Display',serif;font-size:1.2rem;}
+.csb-meta{font-size:0.78rem;opacity:0.85;margin-top:4px;font-weight:700;}
+
+/* SEASON GATE */
+.season-gate{border-radius:var(--r-sm);padding:22px 24px;margin-bottom:22px;display:none;animation:fadeUp .3s ease;}
+.season-gate.pass{background:var(--green-pale);border:2px solid var(--green-lt);}
+.season-gate.fail{background:#fef2f2;border:2px solid #fca5a5;}
+.month-chip{padding:7px 16px;border-radius:20px;font-size:0.78rem;font-weight:800;background:var(--green-pale2);border:2px solid var(--green-lt);color:var(--text-mid);display:inline-block;margin:4px;}
+.month-chip.nearest{background:var(--green);color:#fff;border-color:var(--green);}
+
+/* VERDICT BANNER */
+.verdict-banner{border-radius:var(--r-sm);padding:20px 24px;margin-bottom:22px;display:none;animation:fadeUp .4s ease;}
+.verdict-banner.green {background:var(--green-pale);border:2px solid var(--green-lt);}
+.verdict-banner.yellow{background:#fffbeb;border:2px solid #fcd34d;}
+.verdict-banner.orange{background:#fff7ed;border:2px solid #fdba74;}
+.verdict-banner.red   {background:#fef2f2;border:2px solid #fca5a5;}
+.verdict-score{font-family:'Playfair Display',serif;font-size:3.2rem;font-weight:900;line-height:1;}
+.verdict-label{font-size:1.05rem;font-weight:900;margin-top:4px;}
+.verdict-msg{font-size:0.88rem;font-weight:600;margin-top:6px;line-height:1.7;color:var(--text-mid);}
+
+/* PARAM CARDS */
+.param-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px;margin-bottom:22px;}
+.param-card{background:#fff;border:2px solid var(--border);border-radius:var(--r-sm);padding:15px;box-shadow:var(--shadow);}
+.param-card.ideal    {border-color:var(--green-lt);background:var(--green-pale);}
+.param-card.acceptable{border-color:#fcd34d;background:#fffbeb;}
+.param-card.too_low,.param-card.too_high{border-color:#fca5a5;background:#fef2f2;}
+.pc-lbl{font-size:0.62rem;font-weight:800;color:var(--text-mid);text-transform:uppercase;letter-spacing:0.7px;margin-bottom:4px;}
+.pc-val{font-size:1.25rem;font-weight:900;color:var(--text);}
+.pc-unit{font-size:0.68rem;color:var(--green-lt);font-weight:700;}
+.pc-range{font-size:0.67rem;color:var(--text-mid);margin-top:3px;font-weight:600;}
+.pc-bar-wrap{height:4px;background:var(--green-pale2);border-radius:2px;margin-top:7px;overflow:hidden;}
+.pc-bar{height:100%;border-radius:2px;transition:width .8s ease;}
+.pc-status{font-size:0.7rem;font-weight:800;margin-top:5px;}
+.pc-status.ideal{color:var(--green);}.pc-status.acceptable{color:#d97706;}
+.pc-status.too_low,.pc-status.too_high{color:var(--red);}
+.pc-fix{font-size:0.66rem;color:#f97316;margin-top:3px;font-weight:700;}
+
+/* BEST DAY BOX */
+.best-day-banner{padding:18px 22px;background:linear-gradient(90deg,var(--green),#15803d);color:#fff;border-radius:var(--r-sm);margin-bottom:20px;display:none;animation:fadeUp .3s ease;}
+.bdb-eyebrow{font-size:0.65rem;letter-spacing:1.5px;text-transform:uppercase;opacity:0.8;margin-bottom:4px;}
+.bdb-day{font-family:'Playfair Display',serif;font-size:1.3rem;}
+.bdb-reason{font-size:0.8rem;opacity:0.85;margin-top:4px;font-weight:700;}
+
+/* SUIT CROPS */
+.suit-crop-chip{padding:5px 14px;border-radius:20px;font-size:0.75rem;font-weight:800;cursor:pointer;display:inline-block;margin:3px;transition:all .2s;}
+.suit-crop-chip:hover{transform:translateY(-1px);}
+
+/* CITATIONS */
+.citations-box{background:var(--green-pale);border:2px solid var(--green-pale2);border-radius:var(--r);padding:20px 24px;margin-top:40px;}
+.citations-box h6{font-size:0.72rem;font-weight:800;color:var(--text-mid);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;}
+.cite-line{font-size:0.72rem;color:var(--text-mid);font-weight:600;line-height:1.7;margin-bottom:4px;}
+
+/* ANIMATIONS */
+@keyframes spin{to{transform:rotate(360deg);}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--green-pale);}
+::-webkit-scrollbar-thumb{background:var(--green-lt);border-radius:3px;}
+</style>
+</head>
+<body>
+
+  <!-- 🌾 Background Layer -->
+  <div class="page-bg"></div>
+
+<!-- 🌱 Navigation -->
+<nav class="navbar navbar-expand-lg fixed-top custom-navbar">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="#">🌾 Agroveda</a>
+    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto gap-3">
+        <li><a class="nav-link" href="/">Home</a></li>
+        <li><a class="nav-link" href="/plant_guidance">Plant Guidance</a></li>
+        <li><a class="nav-link" href="/schemes">Schemes</a></li>
+        <li><a class="nav-link" href="/disease_detection">Disease Detection</a></li>
+        <li><a class="nav-link" href="/weather">Weather</a></li>
+        <li><a class="btn btn-success px-4" href="/login">Login</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <div class="container">
+    <h1>Smart <span>Crop</span> Advisor</h1>
+    <p>Select your location — we fetch real soil NPK from SoilGrids (ISRIC), live groundwater from CGWB, and 7-day weather to recommend the best crop and best day to plant.</p>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="container py-4" style="max-width:960px;">
+
+  <!-- STEP FLOW -->
+  <div class="step-flow" id="stepFlow">
+    <div class="step-item active" id="s1"><span class="step-num">📍</span>Location</div>
+    <div class="step-item" id="s2"><span class="step-num">🧪</span>Soil &amp; GW</div>
+    <div class="step-item" id="s3"><span class="step-num">🌤</span>Weather</div>
+    <div class="step-item" id="s4"><span class="step-num">🌾</span>Crop</div>
+    <div class="step-item" id="s5"><span class="step-num">✅</span>Result</div>
+  </div>
+
+  <!-- ── LOCATION INPUT ── -->
+  <div class="section-label">📍 Select Your Location</div>
+  <div class="search-card">
+    <!-- Tab buttons -->
+    <div class="d-flex gap-2 mb-3">
+      <button class="loc-tab active" id="tabCity" onclick="switchLocTab('City')">
+        <i class="bi bi-search"></i> City Name
+      </button>
+      <button class="loc-tab" id="tabGPS" onclick="switchLocTab('GPS')">
+        <i class="bi bi-crosshair2"></i> GPS
+      </button>
+      <button class="loc-tab" id="tabMap" onclick="switchLocTab('Map')">
+        <i class="bi bi-map"></i> Map
+      </button>
+    </div>
+
+    <!-- City -->
+    <div id="panelCity">
+      <div class="d-flex gap-2">
+        <input id="cityInput" class="flex-grow-1" placeholder="Enter city, village or district…"
+               onkeypress="if(event.key==='Enter') searchCity()"/>
+        <button class="btn-gps" onclick="searchCity()"><i class="bi bi-search"></i> Search</button>
+      </div>
+    </div>
+
+    <!-- GPS -->
+    <div id="panelGPS" style="display:none;">
+      <button class="btn-gps w-100 py-3" id="gpsBtn" onclick="getGPS()">
+        <i class="bi bi-crosshair2 me-2" style="font-size:1.1rem;"></i>
+        Use My Current Location (GPS)
+      </button>
+    </div>
+
+    <!-- Map -->
+    <div id="panelMap" style="display:none;">
+      <div id="mapContainer" style="display:block;">
+        <div id="leafletMap"></div>
+        <div class="map-hint">📍 Click anywhere to select location</div>
+      </div>
+    </div>
+
+    <!-- Error -->
+    <div class="error-bar mt-2" id="locErr"></div>
+
+    <!-- Selected location bar -->
+    <div class="loc-bar mt-3" id="locBar">
+      <i class="bi bi-geo-alt-fill" style="font-size:1.1rem;"></i>
+      <div class="flex-grow-1">
+        <div style="font-weight:800;font-size:0.9rem;" id="locBarName">—</div>
+        <div style="font-size:0.72rem;opacity:0.8;font-family:'Courier New',monospace;" id="locBarCoords">—</div>
+      </div>
+      <button class="btn-success-custom" onclick="analyseLocation()" id="locAnalyseBtn" style="padding:10px 20px;width:auto;">
+        <span id="locBtnText">🔍 Analyse Location</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ── LOADER ── -->
+  <div class="loading-panel" id="mainLoader">
+    <div class="spinner-green"></div>
+    <p id="loaderMsg">Fetching soil and weather data…</p>
+  </div>
+  <div class="error-bar" id="mainErr"></div>
+
+  <!-- ── SECTION: LOCATION SUITABILITY ── -->
+  <div id="secLocation" style="display:none;animation:fadeUp .4s ease;">
+    <div class="section-label">🧪 Location Suitability</div>
+    <div class="suit-card">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="grade-badge" id="gradeCircle"></div>
+        <div>
+          <div style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:900;" id="suitLabel"></div>
+          <div style="font-size:0.85rem;color:var(--text-mid);font-weight:600;margin-top:4px;" id="suitDesc"></div>
+          <div class="d-flex flex-wrap gap-2 mt-2" id="suitStats"></div>
+        </div>
+      </div>
+
+      <!-- Data chips -->
+      <div class="section-label" style="margin-top:8px;">🌍 Soil &amp; Groundwater Data</div>
+      <div class="data-chips" id="dataChips"></div>
+
+      <!-- Top suitable crops -->
+      <div class="section-label">🌾 Suitable Crops at This Location</div>
+      <div id="suitCropsWrap" style="margin-bottom:16px;"></div>
+
+      <button class="btn-success-custom" onclick="document.getElementById('secCrop').scrollIntoView({behavior:'smooth'})">
+        Select a Crop to Analyse →
+      </button>
+    </div>
+  </div>
+
+  <!-- ── SECTION: WEATHER ── -->
+  <div id="secWeather" style="display:none;animation:fadeUp .4s ease;">
+    <div class="section-label">🌤 7-Day Weather Forecast</div>
+    <div class="search-card">
+      <div style="font-size:0.8rem;font-weight:700;color:var(--text-mid);margin-bottom:12px;" id="wxCity"></div>
+      <div class="row g-2" id="weatherRow"></div>
+    </div>
+  </div>
+
+  <!-- ── SECTION: CROP SELECTION ── -->
+  <div id="secCrop" style="display:none;animation:fadeUp .4s ease;">
+    <div class="section-label">🌾 Select a Crop</div>
+    <div class="search-card">
+      <label>Search Crop (57 crops — Kharif, Rabi, Zaid)</label>
+      <div class="crop-search-wrap">
+        <input id="cropInput" placeholder="Type crop name — e.g. rice, wheat, chillies…"
+               oninput="filterCrops()" onfocus="showDropdown()" autocomplete="off"/>
+        <div id="cropDropdown"></div>
+      </div>
+
+      <!-- Selected crop bar -->
+      <div class="crop-selected-bar mt-3" id="cropSelBar">
+        <div class="csb-name" id="csbName"></div>
+        <div class="csb-meta" id="csbMeta"></div>
+      </div>
+
+      <button class="btn-success-custom mt-3" id="btnAnalyseCrop"
+              onclick="analyseCrop()" style="display:none;">
+        <span id="cropBtnText"><i class="bi bi-cpu-fill me-2"></i>Analyse Crop Suitability</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ── SECTION: RESULT ── -->
+  <div id="secResult" style="display:none;animation:fadeUp .4s ease;">
+    <div class="d-flex align-items-center justify-content-between mb-2">
+      <div class="section-label mb-0" style="flex:1;">📊 Crop Analysis</div>
+      <span class="season-chip ms-2" id="flexChip"></span>
+    </div>
+
+    <!-- Season gate -->
+    <div class="season-gate" id="seasonGate">
+      <div style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:900;margin-bottom:8px;" id="sgTitle"></div>
+      <div style="font-size:0.9rem;font-weight:600;line-height:1.7;" id="sgMsg"></div>
+      <div class="mt-3" id="sgMonths"></div>
+    </div>
+
+    <!-- Verdict banner -->
+    <div class="verdict-banner" id="verdictBanner">
+      <div class="d-flex align-items-center gap-4 flex-wrap">
+        <div class="verdict-score" id="verdictScore"></div>
+        <div>
+          <div class="verdict-label" id="verdictLabel"></div>
+          <div class="verdict-msg"   id="verdictMsg"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7-day with scores -->
+    <div id="resultWeatherWrap" style="display:none;">
+      <div class="section-label">📅 7-Day Suitability Scores</div>
+      <div class="search-card">
+        <div class="row g-2" id="resultWeatherRow"></div>
+      </div>
+    </div>
+
+    <!-- Parameter breakdown -->
+    <div id="paramWrap" style="display:none;">
+      <div class="section-label">
+        📊 Parameter Analysis —
+        <span id="paramDayLabel" style="color:var(--green);font-size:0.8rem;"></span>
+      </div>
+      <div class="param-grid" id="paramGrid"></div>
+      <div class="error-bar" id="gwNoteBar" style="background:var(--green-pale);border-color:var(--green-lt);color:var(--text-mid);"></div>
+      <div class="best-day-banner" id="bestDayBanner">
+        <div class="bdb-eyebrow" id="bdbEyebrow">⭐ Best Day to Plant</div>
+        <div class="bdb-day" id="bdbDay"></div>
+        <div class="bdb-reason" id="bdbReason"></div>
+      </div>
+    </div>
+
+    <!-- Ideal ranges -->
+    <div id="idealWrap" style="display:none;">
+      <div class="section-label">📋 Ideal Ranges for This Crop</div>
+      <div class="data-chips" id="idealChips"></div>
+    </div>
+  </div>
+
+  <!-- CITATIONS -->
+  <div class="citations-box" id="citBox" style="display:none;">
+    <h6>Data Sources &amp; Citations</h6>
+    <div class="cite-line">1. <strong>Soil NPK &amp; pH</strong> — SoilGrids v2.0, ISRIC World Soil Information. Poggio et al. (2021). SOIL, 7, 217–240. DOI: 10.5194/soil-7-217-2021</div>
+    <div class="cite-line">2. <strong>Groundwater</strong> — Central Ground Water Board (CGWB), Ministry of Jal Shakti, Govt. of India. nwdp.nwic.gov.in</div>
+    <div class="cite-line">3. <strong>Weather</strong> — WeatherAPI.com (7-day forecast)</div>
+    <div class="cite-line">4. <strong>Geocoding</strong> — Nominatim / OpenStreetMap contributors</div>
+    <div class="cite-line">5. <strong>Crop Data</strong> — Crop Recommendation Dataset, 57 crops, 57,000 rows (TNAU-based)</div>
+    <div class="cite-line">6. <strong>ML Model</strong> — Random Forest (One-vs-Rest). Pedregosa et al. (2011). JMLR 12, 2825–2830.</div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- ===== UNIFIED FOOTER — paste into every page ===== -->
+<footer style="
+  background: white;
+  color: #e8e4dc;
+  font-family: 'DM Sans', sans-serif;
+  padding: 2rem;
+  text-align: center;
+  border-top: 5px solid #c8a96e;
+  border-bottom: 5px solid #c8a96e;
+  border-color:black;
+  border-radius:20px;
+
+">
+  <p style="font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem; color: black;">
+    Agroveda
+  </p>
+  <p style="font-size: 1.25rem; color: black; margin-bottom: 0.3rem;">
+    📞 <a href="tel:+11234567890" style="color: #888; text-decoration: none;">+1 (123) 456-7890</a>
+  </p>
+  <p style="font-size: 1.25rem; color:black; margin-bottom: 1rem;">
+    ✉️ <a href="mailto:hello@yoursite.com" style="color: #c8a96e; text-decoration: none;">agroveda123@gmail.com</a>
+  </p>
+  <p style="font-size: 1.25rem; color:black;">© 2025 Agroveda. All rights reserved.</p>
+</footer>
+<!-- ===== END FOOTER ===== -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// ════════════════════════════════════════
+//  CONFIG
+// ════════════════════════════════════════
+const API = 'http://localhost:3000/agro';
+
+// ════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════
+const S = {
+  lat: null, lon: null, place: null,
+  soil: null, gw: null, weather: null,
+  locResult: null,
+  selectedCrop: null,
+  cropResult: null,
+  allCrops: [],
+};
+
+let leafletMap = null, leafletMarker = null;
+
+// ════════════════════════════════════════
+//  LOCATION TABS
+// ════════════════════════════════════════
+function switchLocTab(tab) {
+  ['City','GPS','Map'].forEach(t => {
+    document.getElementById('tab'+t).classList.toggle('active', t===tab);
+    document.getElementById('panel'+t).style.display = t===tab ? 'block' : 'none';
+  });
+  if (tab === 'Map' && !leafletMap) initLeaflet();
+}
+
+function initLeaflet() {
+  leafletMap = L.map('leafletMap').setView([11.1271, 78.6569], 7);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {attribution:'© OpenStreetMap'}).addTo(leafletMap);
+  leafletMap.on('click', e => setLatLon(e.latlng.lat, e.latlng.lng, 'Map selection'));
+  setTimeout(() => leafletMap.invalidateSize(), 150);
+}
+
+async function searchCity() {
+  const q = document.getElementById('cityInput').value.trim();
+  if (!q) { showLocErr('Enter a city name'); return; }
+  showLocErr('');
+  try {
+    const r = await fetch(`${API}/geocode?q=${encodeURIComponent(q)}`);
+    const d = await r.json();
+    if (d.error) { showLocErr(d.error); return; }
+    setLatLon(d.lat, d.lon, d.display.split(',')[0]);
+  } catch(e) { showLocErr('Cannot reach API — is agro_api.py running on port 8000?'); }
+}
+
+function getGPS() {
+  if (!navigator.geolocation) { showLocErr('GPS not supported'); return; }
+  const btn = document.getElementById('gpsBtn');
+  btn.textContent = '📡 Getting location…';
+  navigator.geolocation.getCurrentPosition(
+    pos => { setLatLon(pos.coords.latitude, pos.coords.longitude, 'GPS'); btn.innerHTML='<i class="bi bi-crosshair2 me-2"></i>Use My Current Location'; },
+    err => { showLocErr('GPS error: '+err.message); btn.innerHTML='<i class="bi bi-crosshair2 me-2"></i>Use My Current Location'; }
+  );
+}
+
+function setLatLon(lat, lon, name) {
+  S.lat = lat; S.lon = lon;
+  document.getElementById('locBarName').textContent   = name;
+  document.getElementById('locBarCoords').textContent = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+  document.getElementById('locBar').style.display     = 'flex';
+  if (leafletMap) {
+    if (leafletMarker) leafletMarker.remove();
+    leafletMarker = L.marker([lat,lon]).addTo(leafletMap);
+    leafletMap.setView([lat,lon], 12);
+  }
+}
+
+function showLocErr(m) {
+  const e=document.getElementById('locErr');
+  e.textContent=m; e.style.display=m?'block':'none';
+}
+
+// ════════════════════════════════════════
+//  ANALYSE LOCATION
+// ════════════════════════════════════════
+async function analyseLocation() {
+  if (!S.lat) { showLocErr('Select a location first'); return; }
+  const btn = document.getElementById('locAnalyseBtn');
+  const txt = document.getElementById('locBtnText');
+  btn.disabled = true;
+  txt.innerHTML = '<span style="display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:7px;"></span>Fetching soil & weather…';
+  setStep(2); showLoader('Fetching real soil data from SoilGrids (ISRIC)…');
+  showErr('');
+
+  try {
+    const r = await fetch(`${API}/location-check?lat=${S.lat}&lon=${S.lon}`);
+    const d = await r.json();
+    if (d.error) { showErr(d.error); hideLoader(); return; }
+
+    S.soil = d.soil; S.gw = d.groundwater;
+    S.locResult = d;
+
+    // Load weather & crops in parallel
+    showLoader('Fetching 7-day weather forecast…');
+    const [wx, crops] = await Promise.all([
+      fetch(`${API}/weather?lat=${S.lat}&lon=${S.lon}`).then(r=>r.json()),
+      fetch(`${API}/crops`).then(r=>r.json()),
+    ]);
+    S.weather = wx;
+    buildCropList(crops);
+
+    renderLocation(d);
+    renderWeather(wx);
+    setStep(3);
+    hideLoader();
+    // Reset button
+    btn.disabled = false;
+    txt.innerHTML = '✅ Location Analysed';
+
+    show('secLocation'); show('secWeather'); show('secCrop');
+    document.getElementById('citBox').style.display='block';
+    document.getElementById('secLocation').scrollIntoView({behavior:'smooth'});
+
+  } catch(e) {
+    showErr('Error: '+e.message); hideLoader();
+    btn.disabled = false;
+    txt.innerHTML = '🔍 Analyse Location';
+  }
+}
+
+// ════════════════════════════════════════
+//  RENDER LOCATION
+// ════════════════════════════════════════
+function renderLocation(d) {
+  const s   = d.suitability;
+  const gradeClass = {A:'grade-A',B:'grade-B',C:'grade-C',D:'grade-D',F:'grade-F'}[s.grade]||'grade-C';
+  const gc  = document.getElementById('gradeCircle');
+  gc.className = `grade-badge ${gradeClass}`;
+  gc.innerHTML = `<span>${s.grade}</span><span style="font-size:0.5rem;font-family:'Nunito';font-weight:800;">${s.suitable_count} crops</span>`;
+
+  document.getElementById('suitLabel').textContent = s.label;
+  const loc = d.location;
+  document.getElementById('suitDesc').textContent =
+    `${[loc.city,loc.district,loc.state].filter(Boolean).join(', ')} · ` +
+    `Season now: ${s.season_display} · Soil: ${(d.soil.texture||'loamy').toUpperCase()}`;
+
+  const statColor = {A:'#16a34a',B:'#16a34a',C:'#d97706',D:'#f97316',F:'#dc2626'}[s.grade]||'#d97706';
+  document.getElementById('suitStats').innerHTML =
+    `<span style="background:var(--green-pale2);border:2px solid var(--green-lt);border-radius:20px;padding:3px 12px;font-size:0.74rem;font-weight:800;color:${statColor}">✅ ${s.suitable_count} suitable</span>
+     <span style="background:#fffbeb;border:2px solid #fcd34d;border-radius:20px;padding:3px 12px;font-size:0.74rem;font-weight:800;color:#d97706">⚠️ ${s.moderate_count} moderate</span>
+     <span style="background:#fef2f2;border:2px solid #fca5a5;border-radius:20px;padding:3px 12px;font-size:0.74rem;font-weight:800;color:#dc2626">❌ ${s.unsuitable_count} unsuitable</span>`;
+
+  // ── SEASON-GROUPED CROP CARDS ─────────────────────────────
+  const seasonCfg = {
+    zaid:   { label:'🌿 Zaid / Vegetables', sub:'Flexible — grows with irrigation year-round',
+               hdr:'#166534', bg:'#f0fdf4', border:'#86efac', chip:'#16a34a' },
+    kharif: { label:'☀️ Kharif',            sub:'Sow: June–July · Harvest: Oct–Nov',
+               hdr:'#92400e', bg:'#fffbeb', border:'#fcd34d', chip:'#d97706' },
+    rabi:   { label:'🌾 Rabi',              sub:'Sow: Oct–Nov · Harvest: Mar–Apr',
+               hdr:'#1e3a8a', bg:'#eff6ff', border:'#93c5fd', chip:'#2563eb' },
+  };
+
+  function scoreColor(sc) {
+    return sc>=65?'#16a34a': sc>=50?'#16a34a': sc>=38?'#d97706': '#ef4444';
+  }
+  function scoreLabel(sc) {
+    return sc>=65?'✅ Suitable': sc>=50?'👍 Good': sc>=38?'⚠️ Moderate':'🔶 Weak';
+  }
+
+  const by = s.by_season || {};
+
+  // Show all 3 seasons, top 6 crops each
+  const seasonHtml = ['zaid','kharif','rabi'].map(season => {
+    const cfg   = seasonCfg[season];
+    const crops = (by[season]||[]).slice(0, 6);
+    if (!crops.length) return '';
+
+    const cropRows = crops.map(c => {
+      const sc  = c.score||0;
+      const col = scoreColor(sc);
+      const lbl = scoreLabel(sc);
+      return `
+        <div onclick="selectCropFromList('${c.crop}')"
+             style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;
+                    cursor:pointer;background:#fff;border:1.5px solid ${border_for(sc)};
+                    margin-bottom:6px;transition:all .15s;"
+             onmouseover="this.style.borderColor='${col}';this.style.background='${cfg.bg}'"
+             onmouseout="this.style.borderColor='${border_for(sc)}';this.style.background='#fff'">
+          <div style="flex:1;">
+            <div style="font-weight:800;font-size:0.85rem;color:#1a1a1a;">
+              ${c.display||c.crop.charAt(0).toUpperCase()+c.crop.slice(1)}
+            </div>
+            <div style="font-size:0.65rem;color:#6b7280;margin-top:1px;">${lbl}</div>
+          </div>
+          <div style="text-align:right;min-width:70px;">
+            <div style="height:6px;background:#e5e7eb;border-radius:3px;overflow:hidden;margin-bottom:3px;">
+              <div style="height:100%;width:${sc}%;background:${col};border-radius:3px;"></div>
+            </div>
+            <div style="font-size:0.65rem;font-weight:800;color:${col};">${Math.round(sc)}% fit</div>
+          </div>
+        </div>`;
+    }).join('');
+
+    // "Show more" count
+    const remaining = (by[season]||[]).length - 6;
+    const moreHtml  = remaining>0
+      ? `<div style="text-align:center;font-size:0.7rem;color:#6b7280;margin-top:4px;">
+           +${remaining} more ${season} crops — select from dropdown below
+         </div>` : '';
+
+    return `
+      <div style="background:${cfg.bg};border:2px solid ${cfg.border};border-radius:14px;padding:14px;margin-bottom:12px;">
+        <div style="font-weight:900;font-size:0.85rem;color:${cfg.hdr};margin-bottom:2px;">${cfg.label}</div>
+        <div style="font-size:0.68rem;color:#6b7280;margin-bottom:10px;">${cfg.sub}</div>
+        ${cropRows}
+        ${moreHtml}
+      </div>`;
+  }).join('');
+
+  document.getElementById('suitCropsWrap').innerHTML =
+    `<div style="margin-bottom:4px;font-size:0.75rem;font-weight:800;color:var(--green);letter-spacing:0.5px;">
+       📋 CROPS FOR THIS LOCATION — CLICK TO ANALYSE
+     </div>` + seasonHtml;
+
+  // Data chips
+  const soil=d.soil, gw=d.groundwater;
+  document.getElementById('dataChips').innerHTML = [
+    {l:'Nitrogen (N)',   v: soil.n+' kg/ha',          s:'SoilGrids (ISRIC)'},
+    {l:'Phosphorus (P)', v: soil.p+' kg/ha',          s:'Estimated / texture'},
+    {l:'Potassium (K)',  v: soil.k+' kg/ha',          s:'Estimated / texture'},
+    {l:'Soil pH',        v: soil.ph,                  s:'SoilGrids (ISRIC)'},
+    {l:'Soil Texture',   v: (soil.texture||'—').toUpperCase(), s:'Clay '+soil.clay_pct+'% Sand '+soil.sand_pct+'%'},
+    {l:'Groundwater',    v: gw.available ? gw.avg_mbgl+'m depth' : 'N/A',
+                         s: gw.available ? 'CGWB · data.gov.in' : (gw.source||'Unavailable')},
+  ].map(c=>`<div class="data-chip"><div class="dc-lbl">${c.l}</div><div class="dc-val">${c.v}</div><div class="dc-src">${c.s}</div></div>`).join('');
+}
+
+function border_for(sc) {
+  return sc>=65?'#86efac': sc>=50?'#d1fae5': sc>=38?'#fde68a':'#fecaca';
+}
+
+// ════════════════════════════════════════
+//  RENDER WEATHER
+// ════════════════════════════════════════
+function renderWeather(d) {
+  if (!d || d.error) return;
+  document.getElementById('wxCity').textContent =
+    `📍 ${d.city||''}${d.region?', '+d.region:''} · ${d.country||''} · 7-day forecast`;
+
+  // Horizontal scroll strip — compact cards side by side
+  document.getElementById('weatherRow').innerHTML =
+    `<div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin;">` +
+    (d.days||[]).map((day,i)=>
+      `<div style="flex:0 0 110px;background:#fff;border:2px solid var(--border);border-radius:var(--r);
+                   padding:14px 8px;text-align:center;box-shadow:var(--shadow);min-width:110px;">
+        <div style="font-size:0.72rem;font-weight:800;color:var(--text-mid);letter-spacing:0.5px;">${day.day_name?.slice(0,3)||''}</div>
+        <div style="font-size:0.65rem;color:var(--green-lt);margin-bottom:6px;">${(day.date||'').slice(5)}</div>
+        <span style="font-size:1.8rem;display:block;margin:2px 0;line-height:1;">${day.icon||'⛅'}</span>
+        <div style="font-size:1rem;font-weight:900;color:var(--text);margin-top:4px;">${day.temp_avg||0}°C</div>
+        <div style="font-size:0.68rem;color:var(--text-mid);font-weight:600;margin-top:2px;">💧${day.humidity}%</div>
+        <div style="font-size:0.68rem;color:var(--text-mid);font-weight:600;">🌧 ${day.rain_mm}mm</div>
+        <div style="font-size:0.62rem;color:var(--green-lt);margin-top:3px;font-weight:600;">${day.condition||''}</div>
+      </div>`
+    ).join('') + `</div>`;
+}
+
+// ════════════════════════════════════════
+//  CROP LIST
+// ════════════════════════════════════════
+function buildCropList(d) {
+  S.allCrops = [];
+  for (const crops of Object.values(d.by_season||{}))
+    crops.forEach(c => S.allCrops.push(c));
+  S.allCrops.sort((a,b)=>a.display.localeCompare(b.display));
+  renderDropdown(S.allCrops);
+}
+
+function filterCrops() {
+  const q = document.getElementById('cropInput').value.toLowerCase();
+  const f = q ? S.allCrops.filter(c=>c.name.includes(q)||c.type.includes(q)) : S.allCrops;
+  renderDropdown(f);
+  document.getElementById('cropDropdown').style.display = 'block';
+}
+
+function renderDropdown(crops) {
+  const dd = document.getElementById('cropDropdown');
+  if (!crops.length) { dd.innerHTML='<div class="crop-opt">No crops found</div>'; return; }
+  const chipMap = {kharif:'chip-kharif',rabi:'chip-rabi',zaid:'chip-zaid'};
+  dd.innerHTML = crops.slice(0,40).map(c=>
+    `<div class="crop-opt" onclick="selectCrop('${c.name}')">
+      <span>${c.display}</span>
+      <span>
+        <span class="season-chip ${chipMap[c.season]||'chip-flex'}">${c.flexibility==='flexible'?'🔄 flexible':c.season}</span>
+        &nbsp;<span style="font-size:0.62rem;color:var(--text-mid);">${c.type}</span>
+      </span>
+    </div>`
+  ).join('');
+}
+
+function showDropdown() { document.getElementById('cropDropdown').style.display='block'; }
+document.addEventListener('click', e=>{
+  if(!e.target.closest('.crop-search-wrap'))
+    document.getElementById('cropDropdown').style.display='none';
+});
+
+function selectCrop(name) {
+  const c = S.allCrops.find(x=>x.name===name);
+  if (!c) return;
+  S.selectedCrop = c;
+  document.getElementById('cropInput').value = c.display;
+  document.getElementById('cropDropdown').style.display='none';
+
+  const bar = document.getElementById('cropSelBar');
+  bar.style.display='block';
+  document.getElementById('csbName').textContent = c.display;
+  document.getElementById('csbMeta').textContent =
+    c.flexibility==='flexible'
+      ? '🔄 Flexible Crop (Zaid/Vegetables) — season check relaxed, grows with irrigation year-round'
+      : `🌾 Seasonal Crop (${c.season.toUpperCase()}) — strict season check applies`;
+
+  document.getElementById('btnAnalyseCrop').style.display='block';
+  setStep(4);
+}
+
+function selectCropFromList(name) {
+  document.getElementById('cropInput').value = name;
+  filterCrops();
+  selectCrop(name);
+  document.getElementById('secCrop').scrollIntoView({behavior:'smooth'});
+}
+
+// ════════════════════════════════════════
+//  ANALYSE CROP
+// ════════════════════════════════════════
+async function analyseCrop() {
+  if (!S.selectedCrop) return;
+  const cbtn = document.getElementById('btnAnalyseCrop');
+  const ctxt = document.getElementById('cropBtnText');
+  cbtn.disabled = true;
+  ctxt.innerHTML = '<span style="display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:7px;"></span>Running ML model on 57 crops…';
+  setStep(5); showLoader(`Analysing ${S.selectedCrop.display} across 7 days…`);
+
+  try {
+    const r = await fetch(`${API}/analyze?lat=${S.lat}&lon=${S.lon}&crop=${encodeURIComponent(S.selectedCrop.name)}`);
+    const d = await r.json();
+    if (d.error) { showErr(d.error); hideLoader(); cbtn.disabled=false; ctxt.innerHTML='<i class="bi bi-cpu-fill me-2"></i>Analyse Crop Suitability'; return; }
+    S.cropResult = d;
+    renderResult(d);
+    hideLoader();
+    cbtn.disabled = false;
+    ctxt.innerHTML = '✅ Analysis Complete — Click to Re-run';
+    show('secResult');
+    document.getElementById('secResult').scrollIntoView({behavior:'smooth'});
+  } catch(e) {
+    showErr('Error: '+e.message); hideLoader();
+    cbtn.disabled = false;
+    ctxt.innerHTML = '<i class="bi bi-cpu-fill me-2"></i>Analyse Crop Suitability';
+  }
+}
+
+// ════════════════════════════════════════
+//  RENDER RESULT
+// ════════════════════════════════════════
+function renderResult(d) {
+  // Flex chip
+  const fc = document.getElementById('flexChip');
+  fc.textContent = d.flexibility_label||'';
+  fc.className   = `season-chip ${d.is_flexible?'chip-zaid':'chip-kharif'}`;
+
+  // ── SEASON GATE ──
+  const sg = document.getElementById('seasonGate');
+  if (!d.season_pass) {
+    sg.className='season-gate fail'; sg.style.display='block';
+    document.getElementById('sgTitle').textContent = '❌ Wrong Season — Cannot Plant Now';
+    document.getElementById('sgMsg').innerHTML =
+      `<strong>${d.crop}</strong> is a <strong>${d.crop_season?.toUpperCase()}</strong> crop `+
+      `(${d.crop_season_display}). Today is <strong>${d.today_month}</strong> (${d.today_season?.toUpperCase()} season). `+
+      `<br/><br/>${d.advice||''}`;
+    const months = d.months_until_sow||[];
+    document.getElementById('sgMonths').innerHTML =
+      months.map((m,i)=>`<span class="month-chip ${i===0?'nearest':''}">${m.month} (${m.months_away} month${m.months_away!==1?'s':''})</span>`).join('');
+
+    document.getElementById('verdictBanner').style.display='none';
+    document.getElementById('resultWeatherWrap').style.display='none';
+    document.getElementById('paramWrap').style.display='none';
+    document.getElementById('idealWrap').style.display='none';
+    return;
+  }
+  sg.style.display='none';
+
+  // ── VERDICT ──
+  const vb  = document.getElementById('verdictBanner');
+  const col = d.overall_color||'yellow';
+  vb.className=`verdict-banner ${col}`; vb.style.display='block';
+  const scoreCol = col==='green'?'#16a34a':col==='yellow'?'#d97706':col==='orange'?'#ea580c':'#dc2626';
+  const sc = d.best_day?.combined_score||0;
+  // Show human-readable label instead of confusing raw %
+  const verdictIcon = sc>=75?'✅':sc>=60?'👍':sc>=45?'⚠️':sc>=30?'🔶':'❌';
+  const verdictWord = sc>=75?'Excellent':sc>=60?'Good':sc>=45?'Moderate':sc>=30?'Weak':'Not Suitable';
+  document.getElementById('verdictScore').style.color = scoreCol;
+  document.getElementById('verdictScore').innerHTML =
+    `${verdictIcon}<span style="font-size:1rem;display:block;font-family:'Nunito';font-weight:900;margin-top:2px;">${verdictWord}</span>`;
+  document.getElementById('verdictLabel').textContent = d.overall_verdict||'';
+  // Replace raw % in message with friendly wording
+  let msg = (d.message||'').replace(/scores only ([\d.]+)%/,
+    (_, pct) => {
+      const p = parseFloat(pct);
+      return p>=45 ? 'shows moderate suitability' :
+             p>=30 ? 'shows weak suitability' :
+                     'shows very poor suitability — conditions not right';
+    });
+  document.getElementById('verdictMsg').textContent = msg;
+
+  // ── WEATHER WITH SCORES ──
+  document.getElementById('resultWeatherWrap').style.display='block';
+  const allScores  = (d.days||[]).map(x=>x.combined_score||0);
+  const maxScore   = Math.max(...allScores);
+  const minScore   = Math.min(...allScores);
+
+  // Score → human label (not raw % that confuses users)
+  function scoreLabel(sc) {
+    if (sc >= 75) return {lbl:'Excellent ✅', color:'#16a34a'};
+    if (sc >= 60) return {lbl:'Good 👍',      color:'#16a34a'};
+    if (sc >= 45) return {lbl:'Moderate ⚠️',  color:'#d97706'};
+    if (sc >= 30) return {lbl:'Weak 🔶',       color:'#f97316'};
+    return              {lbl:'Not suitable ❌',color:'#ef4444'};
+  }
+  document.getElementById('resultWeatherRow').innerHTML =
+    `<div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;">` +
+    (d.days||[]).map((day,i)=>{
+      const sc = day.combined_score||0;
+      const isBest  = day.is_best;
+      const isWorst = day.is_worst && !isBest;
+      const {lbl, color} = scoreLabel(sc);
+      const bord = isBest?'#f59e0b':isWorst?'#fca5a5':'var(--border)';
+      return `<div style="flex:0 0 118px;min-width:118px;background:#fff;border:2px solid ${bord};
+                          border-radius:var(--r);padding:12px 8px;text-align:center;cursor:pointer;
+                          box-shadow:var(--shadow);position:relative;"
+                   onclick="showParams(${i})">
+        ${(isBest && sc>=45)?`<div style="position:absolute;top:0;left:0;right:0;background:#f59e0b;color:#fff;
+                              font-size:0.58rem;font-weight:800;padding:2px 0;border-radius:10px 10px 0 0;">⭐ BEST DAY</div>`:
+          isBest?`<div style="position:absolute;top:0;left:0;right:0;background:#d97706;color:#fff;
+                              font-size:0.58rem;font-weight:800;padding:2px 0;border-radius:10px 10px 0 0;">📊 LEAST BAD</div>`:''}
+        ${isWorst?`<div style="position:absolute;top:0;left:0;right:0;background:#fca5a5;color:#7f1d1d;
+                               font-size:0.58rem;font-weight:800;padding:2px 0;border-radius:10px 10px 0 0;">⚠ AVOID</div>`:''}
+        <div style="font-size:0.72rem;font-weight:800;color:var(--text-mid);margin-top:${isBest||isWorst?'14':'2'}px;">${day.day_name?.slice(0,3)||''}</div>
+        <div style="font-size:0.65rem;color:var(--green-lt);margin-bottom:4px;">${(day.date||'').slice(5)}</div>
+        <span style="font-size:1.7rem;display:block;line-height:1.2;">${day.icon||'⛅'}</span>
+        <div style="font-size:0.95rem;font-weight:900;color:var(--text);">${day.temp_avg||0}°C</div>
+        <div style="font-size:0.63rem;color:var(--text-mid);font-weight:600;">💧${day.humidity}% 🌧${day.rain_mm}mm</div>
+        <div style="margin:6px 0 2px;height:5px;background:var(--green-pale2);border-radius:3px;overflow:hidden;">
+          <div style="height:100%;width:${sc}%;background:${color};border-radius:3px;"></div>
+        </div>
+        <div style="font-size:0.65rem;font-weight:800;color:${color};">${lbl}</div>
+      </div>`;
+    }).join('') + `</div>`;
+
+  // Show params for best day
+  const bestIdx = (d.days||[]).findIndex(x=>x.is_best);
+  showParams(bestIdx>=0?bestIdx:0);
+
+  // Ideal ranges
+  document.getElementById('idealWrap').style.display='block';
+  const ir=d.ideal_ranges||{};
+  document.getElementById('idealChips').innerHTML = Object.entries(ir).map(([k,v])=>{
+    // Clean up "X–X" same-value ranges like "90.0–90.0%"
+    const cleaned = v.replace(/^([\d.]+)(.*?)–(\s*.*)$/, '~$1$2$3');
+    return `<div class="data-chip"><div class="dc-lbl">${k.toUpperCase()}</div><div class="dc-val" style="font-size:0.9rem;">${cleaned}</div></div>`;
+  }).join('');
+}
+
+function showParams(i) {
+  const d = S.cropResult;
+  if (!d||!d.days||!d.days[i]) return;
+  const day = d.days[i];
+
+  // Highlight selected card
+  document.querySelectorAll('#resultWeatherRow .weather-card')
+    .forEach((c,j)=>c.classList.toggle('selected-card',j===i));
+
+  document.getElementById('paramWrap').style.display='block';
+  const sc2 = day.combined_score||0;
+  const scoreWord = sc2>=75?'Excellent ✅':sc2>=60?'Good 👍':sc2>=45?'Moderate ⚠️':sc2>=30?'Weak 🔶':'Not Suitable ❌';
+  document.getElementById('paramDayLabel').textContent =
+    `${day.day_name} ${day.date} — ${scoreWord}`;
+
+  const checks = day.checks||{};
+  const defs = [
+    {k:'temp',     icon:'🌡️', lbl:'Temperature'},
+    {k:'humidity', icon:'💧', lbl:'Humidity'},
+    {k:'rain',     icon:'🌧️', lbl:'Rainfall'},
+    {k:'n',        icon:'🌿', lbl:'Nitrogen (N)'},
+    {k:'p',        icon:'🔵', lbl:'Phosphorus (P)'},
+    {k:'k',        icon:'🟠', lbl:'Potassium (K)'},
+    {k:'ph',       icon:'⚗️', lbl:'Soil pH'},
+  ];
+  document.getElementById('paramGrid').innerHTML = defs.map(({k,icon,lbl})=>{
+    const p=checks[k];
+    if(!p) return `<div class="param-card"><div class="pc-lbl">${icon} ${lbl}</div><div class="pc-val" style="color:var(--green-lt)">—</div></div>`;
+    const st=p.status||'acceptable';
+    const sc=p.score||0;
+    const barCol = st==='ideal'?'#16a34a':st==='acceptable'?'#d97706':'#dc2626';
+    return `<div class="param-card ${st}">
+      <div class="pc-lbl">${icon} ${lbl}</div>
+      <div class="pc-val">${p.value}<span class="pc-unit"> ${p.unit||''}</span></div>
+      <div class="pc-range">Required: ${p.required||'—'}</div>
+      <div class="pc-bar-wrap"><div class="pc-bar" style="width:${sc}%;background:${barCol};"></div></div>
+      <div class="pc-status ${st}">${p.message||''}</div>
+      ${p.fix?`<div class="pc-fix">💡 ${p.fix}</div>`:''}
+    </div>`;
+  }).join('');
+
+  // GW note
+  const gwNote = document.getElementById('gwNoteBar');
+  gwNote.textContent = d.groundwater_note||'';
+  gwNote.style.display = d.groundwater_note ? 'block' : 'none';
+
+  // Best day banner
+  if (d.best_day) {
+    const bd   = d.best_day;
+    const sc   = bd.combined_score||0;
+    const col  = d.overall_color||'red';
+    const banner = document.getElementById('bestDayBanner');
+    if (sc >= 45) {
+      // Actually good — show Best Day banner
+      banner.style.display='block';
+      document.getElementById('bdbDay').textContent =
+        `${bd.day_name} ${bd.date} — Score: ${sc >= 75 ? 'Excellent ✅' : sc >= 60 ? 'Good 👍' : 'Moderate ⚠️'}`;
+      document.getElementById('bdbReason').textContent =
+        `Temp ${bd.temp_avg}°C · Humidity ${bd.humidity}% · Rain ${bd.rain_mm}mm · `+
+        (bd.passing_params||[]).slice(0,4).join(', ')+' all pass';
+    } else {
+      // Not suitable — show a "no good day" warning instead
+      banner.style.display='block';
+      banner.style.background = 'linear-gradient(90deg,#b91c1c,#991b1b)';
+      document.getElementById('bdbEyebrow').textContent = '⚠️ No Suitable Day — Conditions Are Failing';
+      document.getElementById('bdbDay').textContent =
+        'No suitable day found in the next 7 days';
+      document.getElementById('bdbReason').textContent =
+        `Best available is ${bd.day_name} ${bd.date} but key parameters are failing — `+
+        (d.days?.[0]?.failing_params||[]).map(p=>p.param+': '+p.message).slice(0,2).join(' · ');
+    }
+  }
+}
+
+// ════════════════════════════════════════
+//  UI HELPERS
+// ════════════════════════════════════════
+function setStep(n) {
+  document.querySelectorAll('.step-item').forEach((el,i)=>{
+    el.classList.remove('active','done');
+    if(i < n-1) el.classList.add('done');
+    else if(i === n-1) el.classList.add('active');
+  });
+}
+function show(id) { document.getElementById(id).style.display='block'; }
+function showLoader(msg) {
+  document.getElementById('loaderMsg').textContent=msg||'Loading…';
+  document.getElementById('mainLoader').style.display='block';
+}
+function hideLoader() { document.getElementById('mainLoader').style.display='none'; }
+function showErr(m) {
+  const e=document.getElementById('mainErr');
+  e.textContent=m; e.style.display=m?'block':'none';
+}
+
+// Pre-load crops on page load
+window.addEventListener('load', ()=>{
+  fetch(`${API}/crops`).then(r=>r.json()).then(d=>buildCropList(d)).catch(()=>{});
+});
+
+</script>
+<script>window.AV_PROTECTED = true;</script>
+<script src="/agroveda-auth.js"></script>
+</body>
+</html>

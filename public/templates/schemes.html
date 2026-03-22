@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🌾Agro Veda: Smart Agro Guidance</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+ <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/style.css">
+<style>
+     /* ===== Global Page Background ===== */
+.page-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+
+  /* 👇 Change this path to your image */
+  background-image: url("https://i.pinimg.com/1200x/44/e7/3b/44e73bed045680c5a01f1d652c450040.jpg");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  z-index:-1;
+  
+}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--gd:#1a3d0a;--gm:#2d5c16;--gb:#4a8c22;--gl:#7bbf3e;--gold:#e8b84b;--cream:#faf6ef;--muted:#6b7c5a}
+body{font-family:'DM Sans',sans-serif;background:#f0f5e8;color:var(--gd);min-height:100vh}
+.hlogo{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;display:flex;align-items:center;gap:8px}
+.hlogo small{font-family:'DM Sans',sans-serif;font-size:.72rem;font-weight:300;color:rgba(255,255,255,.6);display:block;margin-top:1px}
+.hbtn{color:rgba(255,255,255,.8);font-size:.8rem;text-decoration:none;padding:7px 13px;border-radius:8px;border:1px solid rgba(255,255,255,.15);transition:all .2s;display:inline-block;font-family:'DM Sans',sans-serif;margin-left:5px}
+.hbtn:hover{background:rgba(255,255,255,.12);color:white}
+.huser{background:rgba(255,255,255,.12);color:rgba(255,255,255,.9);padding:6px 14px;border-radius:20px;font-size:.82rem;font-weight:500}
+.wrap{max-width:1060px;margin:90px auto 0;padding:0 20px;display:grid;grid-template-columns:450px 1fr;gap:22px;align-items:start}
+.form-card{background:white;border-radius:18px;padding:26px;box-shadow:0 2px 16px rgba(26,61,10,.07);border:1px solid #dcedc8;position:sticky;top:90px}
+.fc-title{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--gd);margin-bottom:20px;display:flex;align-items:center;gap:8px}
+.sec-lbl{font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin:16px 0 10px;display:flex;align-items:center;gap:6px}
+.sec-lbl::after{content:'';flex:1;height:1px;background:#dcedc8}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:.75rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px}
+.field input,.field select{width:100%;padding:10px 12px;border:1.5px solid #dcedc8;border-radius:9px;font-size:.88rem;background:#fafcf5;font-family:'DM Sans',sans-serif;color:var(--gd);transition:all .2s}
+.field input:focus,.field select:focus{outline:none;border-color:var(--gb);background:white;box-shadow:0 0 0 3px rgba(74,140,34,.1)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.find-btn{width:100%;margin-top:18px;padding:13px;background:linear-gradient(135deg,var(--gd),var(--gb));color:white;border:none;border-radius:10px;font-size:.95rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;box-shadow:0 4px 16px rgba(26,61,10,.25);transition:all .2s}
+.find-btn:hover{transform:translateY(-1px)}
+.find-btn:disabled{background:#9ab49a;cursor:not-allowed;transform:none;box-shadow:none}
+.empty-state{background:white;border-radius:18px;padding:52px 32px;text-align:center;border:2px dashed #dcedc8}
+.empty-icon{font-size:3.5rem;margin-bottom:16px}
+.empty-state h3{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--gd);margin-bottom:8px}
+.empty-state p{color:var(--muted);font-size:.88rem;font-weight:300;line-height:1.6}
+.rhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.rhead h2{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gd)}
+.rcnt{background:var(--gm);color:white;padding:3px 12px;border-radius:20px;font-size:.75rem;font-weight:600}
+.sc{background:white;border-radius:14px;border-left:4px solid var(--gb);padding:20px;box-shadow:0 2px 10px rgba(26,61,10,.06);margin-bottom:14px;transition:all .25s;animation:slideIn .35s ease forwards;opacity:0}
+@keyframes slideIn{to{opacity:1;transform:translateX(0)}from{opacity:0;transform:translateX(-8px)}}
+.sc:hover{box-shadow:0 8px 24px rgba(26,61,10,.1);transform:translateX(2px)}
+.sc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.sc-name{font-weight:600;color:var(--gd);font-size:.93rem;line-height:1.4;flex:1}
+.elig-y{background:#dcfce7;color:#166534;padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:700;border:1.5px solid #86efac;white-space:nowrap}
+.elig-n{background:#fef3c7;color:#92400e;padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:700;border:1.5px solid #fcd34d;white-space:nowrap}
+.mbar-row{display:flex;justify-content:space-between;margin-bottom:4px}
+.mbar-row span{font-size:.74rem;color:var(--muted);font-weight:500}
+.bar-track{background:#eef5e8;border-radius:10px;height:7px;overflow:hidden;margin-bottom:10px}
+.bar-fill{height:100%;border-radius:10px;transition:width 1s ease}
+.rtags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.rtag{background:#e8f5d4;color:var(--gb);padding:2px 8px;border-radius:10px;font-size:.7rem;font-weight:600}
+.sc-lbl{font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-top:10px;margin-bottom:2px}
+.sc-text{font-size:.83rem;color:#4a5c3a;line-height:1.6;font-weight:300}
+.sc-actions{display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap}
+.btn-outline{background:white;border:1.5px solid var(--gb);color:var(--gb);padding:7px 13px;border-radius:8px;cursor:pointer;font-size:.78rem;font-weight:600;font-family:'DM Sans',sans-serif;transition:all .2s}
+.btn-outline:hover{background:var(--gb);color:white}
+.btn-apply{background:var(--gm);color:white;text-decoration:none;padding:7px 14px;border-radius:8px;font-size:.78rem;font-weight:600;transition:opacity .2s;display:inline-block}
+.btn-apply:hover{opacity:.85}
+.fb-wrap{display:flex;align-items:center;gap:5px;margin-left:auto}
+.fb-lbl{font-size:.74rem;color:var(--muted)}
+.fb-btn{background:white;border:1.5px solid #d5e8c0;padding:5px 10px;border-radius:7px;cursor:pointer;font-size:.78rem;font-family:'DM Sans',sans-serif;transition:all .2s}
+.fb-btn:hover{border-color:var(--gb)}
+.fb-btn.y{background:#dcfce7;border-color:#16a34a;color:#166534}
+.fb-btn.n{background:#fee2e2;border-color:#dc2626;color:#991b1b}
+#loading{display:none;background:white;border-radius:18px;padding:52px;text-align:center}
+.spin{width:36px;height:36px;border:3px solid #dcedc8;border-top-color:var(--gb);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loading p{color:var(--muted);font-size:.9rem;font-weight:300}
+#err{display:none;background:#fee2e2;color:#991b1b;padding:12px 16px;border-radius:10px;margin-bottom:14px;font-size:.85rem}
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;padding:40px 20px;overflow-y:auto}
+.ov.open{display:flex;align-items:flex-start;justify-content:center}
+.modal{background:white;border-radius:20px;max-width:680px;width:100%;padding:32px;position:relative;margin:auto;box-shadow:0 32px 80px rgba(0,0,0,.25);animation:pop .2s ease}
+@keyframes pop{from{transform:scale(.95);opacity:0}to{transform:scale(1);opacity:1}}
+.mcl{position:absolute;top:16px;right:16px;background:#f0f5ea;border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.mcl:hover{background:#dcedc8;color:var(--gd)}
+.mt{font-family:'Playfair Display',serif;font-size:1.15rem;color:var(--gd);margin-bottom:14px;padding-right:36px;line-height:1.45}
+.mh4{font-size:.73rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:18px 0 6px;padding-bottom:5px;border-bottom:1px solid #dcedc8}
+.mp{font-size:.87rem;color:#3d4f2e;line-height:1.8;white-space:pre-wrap}
+.ma{display:inline-flex;align-items:center;gap:6px;background:var(--gm);color:white;text-decoration:none;padding:11px 24px;border-radius:9px;font-size:.88rem;font-weight:600;margin-top:14px}
+.ma:hover{opacity:.9}
+@media(max-width:820px){.wrap{grid-template-columns:1fr}.form-card{position:static}}
+@media(max-width:480px){header{padding:0 16px}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+   
+    <!-- 🌾 Background Layer -->
+  <div class="page-bg"></div>
+<nav class="navbar navbar-expand-lg fixed-top" style="background:rgba(255,255,255,0.95);backdrop-filter:blur(8px);border-bottom:1px solid rgba(0,0,0,0.08);">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand fw-bold" href="#" style="font-family:'Playfair Display',serif;color:#1b5e20;font-size:1.4rem;">🌾Agroveda</a>
+    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto gap-2 align-items-center">
+        <li><a class="nav-link" href="/">Home</a></li>
+        <li><a class="nav-link" href="/plant_guidance">Plant Guidance</a></li>
+        <li><a class="nav-link active fw-bold" href="/schemes">Schemes</a></li>
+        <li><a class="nav-link" href="/disease_detection">Disease Detection</a></li>
+        <li><a class="nav-link" href="/weather">Weather</a></li>
+        <li><span class="nav-link" style="background:rgba(26,61,10,0.1);border-radius:20px;padding:5px 14px;font-size:.85rem;">👤 {{ user }}</span></li>
+        <li><a class="btn btn-danger px-3" href="/logout">Logout</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+<div class="wrap">
+  <div class="form-card">
+    <div class="fc-title">📋 Your Profile</div>
+    <div class="sec-lbl">Personal</div>
+    <div class="grid2">
+      <div class="field"><label>Age</label><input type="number" id="age" placeholder="e.g. 35" min="18" max="90"></div>
+      <div class="field"><label>Gender</label><select id="gender"><option value="">Select</option><option>Male</option><option>Female</option></select></div>
+    </div>
+    <div class="field"><label>Caste Category</label>
+      <select id="caste">
+        <option value="General">General</option>
+        <option value="SC">SC — Scheduled Caste</option>
+        <option value="ST">ST — Scheduled Tribe</option>
+        <option value="OBC">OBC</option>
+        <option value="Minority">Minority</option>
+      </select>
+    </div>
+    <div class="field"><label>Annual Income (₹)</label><input type="number" id="income" placeholder="e.g. 80000"></div>
+    <div class="sec-lbl">Farming</div>
+    <div class="field"><label>Farming Type</label>
+      <select id="farmer_type">
+        <option value="General Farmer">General Farmer</option>
+        <option value="Small/Marginal Farmer">Small / Marginal Farmer</option>
+        <option value="Animal Husbandry">Animal Husbandry</option>
+        <option value="Horticulture">Horticulture</option>
+        <option value="Organic Farming">Organic Farming</option>
+        <option value="Sericulture">Sericulture</option>
+      </select>
+    </div>
+    <div class="field"><label>Main Crop (optional)</label><input type="text" id="crop" placeholder="paddy, maize, cotton..."></div>
+    <div class="grid2">
+      <div class="field"><label>Land Ownership</label>
+        <select id="land_ownership">
+          <option value="">Select</option>
+          <option value="owned">Own (Patta)</option>
+          <option value="leased">Leased / Tenant</option>
+          <option value="both">Both</option>
+        </select>
+      </div>
+      <div class="field"><label>Land Size (Acres)</label><input type="number" id="land_size" placeholder="2.5" step="0.5" min="0"></div>
+    </div>
+    <div class="sec-lbl">What do you need?</div>
+    <div class="field">
+      <select id="problem">
+        <option value="">— Select your main need —</option>
+        <option value="Loan/Credit">💰 Loan / Credit</option>
+        <option value="Subsidy">🎁 Subsidy / Grant</option>
+        <option value="Insurance">🛡️ Insurance</option>
+        <option value="Training">📚 Training / Education</option>
+        <option value="Equipment/Tools">🚜 Equipment / Machinery</option>
+        <option value="Seeds/Inputs">🌱 Seeds / Fertilizers</option>
+        <option value="Water/Irrigation">💧 Water / Irrigation</option>
+        <option value="Marketing">📦 Marketing</option>
+        <option value="Pension">👴 Pension / Relief</option>
+        <option value="Scholarship">🎓 Scholarship</option>
+      </select>
+    </div>
+    <button class="find-btn" id="findBtn" onclick="getSchemes()">🔍 Find My Schemes</button>
+  </div>
+  <div>
+    <div id="err"></div>
+    <div id="loading"><div class="spin"></div><p>ML engine analysing your profile across 45 TN schemes…</p></div>
+    <div id="results" style="display:none">
+      <div class="rhead"><h2>🎯 Recommended Schemes</h2><span class="rcnt" id="rcnt"></span></div>
+      <div id="slist"></div>
+      <p style="text-align:center;font-size:.78rem;color:var(--muted);margin-top:12px">All schemes from <a href="https://www.myscheme.gov.in" target="_blank" style="color:var(--gb);font-weight:600">myscheme.gov.in</a></p>
+    </div>
+    <div id="default" class="empty-state">
+      <div class="empty-icon">🌾</div>
+      <h3>Find Your Schemes</h3>
+      <p>Fill in your profile on the left and click<br><strong>Find My Schemes</strong> to see personalised recommendations.</p>
+    </div>
+  </div>
+</div>
+<div class="ov" id="ov" onclick="co(event)">
+  <div class="modal"><button class="mcl" onclick="cm()">✕</button><div id="mc"></div></div>
+</div>
+ 
+<!-- ===== UNIFIED FOOTER — paste into every page ===== -->
+<footer style="
+  background: white;
+  color: #e8e4dc;
+  font-family: 'DM Sans', sans-serif;
+  padding: 2rem;
+  text-align: center;
+  border-top: 5px solid #c8a96e;
+  margin-top:28px;
+
+">
+  <p style="font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem; color: black;">
+    Agroveda
+  </p>
+  <p style="font-size: 1.25rem; color: black; margin-bottom: 0.3rem;">
+    📞 <a href="tel:+11234567890" style="color: #888; text-decoration: none;">+1 (123) 456-7890</a>
+  </p>
+  <p style="font-size: 1.25rem; color:black; margin-bottom: 1rem;">
+    ✉️ <a href="mailto:hello@yoursite.com" style="color: #c8a96e; text-decoration: none;">agroveda123@gmail.com</a>
+  </p>
+  <p style="font-size: 1.25rem; color:black;">© 2025 Agroveda. All rights reserved.</p>
+</footer>
+<!-- ===== END FOOTER ===== -->
+<script>
+let qid=null,allS=[];
+const gc=p=>p>=70?'#22863a':p>=45?'#d97706':'#dc2626';
+const cm=()=>{document.getElementById('ov').classList.remove('open');document.body.style.overflow='';}
+const co=e=>{if(e.target===document.getElementById('ov'))cm();}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')cm();});
+function openM(i){
+  const s=allS[i];const p=s.match_percent,c=gc(p);
+  const eb=s.eligible?'<span class="elig-y">✅ Likely Eligible</span>':'<span class="elig-n">⚠️ Check Eligibility</span>';
+  const rs=(s.match_reasons||[]).map(r=>`<span class="rtag">✓ ${r}</span>`).join('');
+  document.getElementById('mc').innerHTML=`
+    <div class="mt">${s.scheme_name}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px">
+      <span style="background:#e8f5d4;color:#4a8c22;padding:3px 10px;border-radius:20px;font-size:.75rem;font-weight:700">🌾 Tamil Nadu</span>
+      ${eb}
+      <span style="background:#eff6ff;color:#1e40af;padding:3px 10px;border-radius:20px;font-size:.75rem;font-weight:700">${p}% Match</span>
+    </div>
+    ${rs?`<div class="rtags" style="margin-bottom:14px">${rs}</div>`:''}
+    ${s.description?`<div class="mh4">About</div><p class="mp">${s.description}</p>`:''}
+    ${s.benefits?`<div class="mh4">💰 Benefits</div><p class="mp">${s.benefits}</p>`:''}
+    ${s.eligibility?`<div class="mh4">✅ Eligibility</div><p class="mp">${s.eligibility}</p>`:''}
+    <a class="ma" href="https://www.myscheme.gov.in" target="_blank">📋 Apply on myscheme.gov.in →</a>`;
+  document.getElementById('ov').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+async function getSchemes(){
+  const btn=document.getElementById('findBtn'),err=document.getElementById('err');
+  err.style.display='none';
+  document.getElementById('default').style.display='none';
+  const f={
+    age:parseInt(document.getElementById('age').value)||null,
+    gender:document.getElementById('gender').value,
+    caste:document.getElementById('caste').value,
+    farmer_type:document.getElementById('farmer_type').value,
+    problem:document.getElementById('problem').value,
+    crop:document.getElementById('crop').value,
+    land_ownership:document.getElementById('land_ownership').value,
+    land_size:parseFloat(document.getElementById('land_size').value)||null,
+    annual_income:parseInt(document.getElementById('income').value)||null,
+  };
+  btn.disabled=true;btn.textContent='⏳ Searching...';
+  document.getElementById('loading').style.display='block';
+  document.getElementById('results').style.display='none';
+  try{
+    const resp=await fetch('/api/match',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(f)});
+    if(!resp.ok) throw new Error('Server error '+resp.status);
+    const data=await resp.json();
+    qid=data.query_id; allS=data.results;
+    document.getElementById('loading').style.display='none';
+    document.getElementById('results').style.display='block';
+    document.getElementById('rcnt').textContent=data.results.length+' schemes';
+    const list=document.getElementById('slist');list.innerHTML='';
+    if(!data.results.length){list.innerHTML='<div style="background:white;border-radius:14px;padding:32px;text-align:center;color:var(--muted)">No schemes found. Try different filters.</div>';return;}
+    data.results.forEach((s,i)=>{
+      const p=s.match_percent,c=gc(p);
+      const eb=s.eligible?'<span class="elig-y">✅ Eligible</span>':'<span class="elig-n">⚠️ Check</span>';
+      const rs=(s.match_reasons||[]).slice(0,3).map(r=>`<span class="rtag">✓ ${r}</span>`).join('');
+      const ben=s.benefits?`<div class="sc-lbl">💰 Benefits</div><div class="sc-text">${s.benefits.substring(0,160)}${s.benefits.length>160?'...':''}</div>`:'';
+      const eli=s.eligibility?`<div class="sc-lbl">📋 Eligibility</div><div class="sc-text">${s.eligibility.substring(0,120)}${s.eligibility.length>120?'...':''}</div>`:'';
+      const div=document.createElement('div');
+      div.className='sc';div.style.animationDelay=(i*.06)+'s';
+      div.innerHTML=`
+        <div class="sc-top"><span class="sc-name">${i+1}. ${s.scheme_name}</span>${eb}</div>
+        <div class="mbar-row"><span>Match Score</span><span style="font-weight:700;color:${c}">${p}%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${p}%;background:${c}"></div></div>
+        ${rs?`<div class="rtags">${rs}</div>`:''}
+        ${ben}${eli}
+        <div class="sc-actions">
+          <button class="btn-outline" onclick="openM(${i})">📄 Full Details</button>
+          <a class="btn-apply" href="https://www.myscheme.gov.in" target="_blank">Apply →</a>
+          <div class="fb-wrap">
+            <span class="fb-lbl">Helpful?</span>
+            <button class="fb-btn" id="y${i}" onclick="fb(${i},'${s.scheme_name.replace(/'/g,"\\'")}',1)">👍</button>
+            <button class="fb-btn" id="n${i}" onclick="fb(${i},'${s.scheme_name.replace(/'/g,"\\'")}',0)">👎</button>
+          </div>
+        </div>`;
+      list.appendChild(div);
+    });
+  }catch(e){
+    err.style.display='block';err.textContent='⚠️ Error: '+e.message;
+    document.getElementById('loading').style.display='none';
+    document.getElementById('default').style.display='block';
+  }finally{btn.disabled=false;btn.textContent='🔍 Find My Schemes';}
+}
+async function fb(i,name,r){
+  if(!qid)return;
+  document.getElementById('y'+i).className='fb-btn'+(r?' y':'');
+  document.getElementById('n'+i).className='fb-btn'+(!r?' n':'');
+  await fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query_id:qid,scheme_name:name,rating:r})});
+}
+</script>
+<script>window.AV_PROTECTED = true;</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/agroveda-auth.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>🌾Agro Veda: Smart Agro Guidance</title>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+
+  <style>
+      /* ===== Global Page Background ===== */
+.page-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+
+  /* 👇 Change this path to your image */
+  background-image: url("https://i.pinimg.com/1200x/03/31/a3/0331a3ddb8c5e744b2ec005c23ea9cbc.jpg");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  /* Blur + transparency */
+  filter: blur(0px);
+  opacity: 0.80;
+
+  z-index: -1;
+}
+
+/* Ensure body scrolls normally */
+body {
+  min-height: 100vh;
+  background: transparent;
+}
+
+/* ===== ANIMATIONS ONLY ===== */
+.fade-up {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: all 0.8s ease;
+}
+
+.fade-up.animate {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.zoom-in {
+  opacity: 0;
+  transform: scale(0.9);
+  transition: all 0.8s ease;
+}
+
+.zoom-in.animate {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ===== GLASSMORPHISM EFFECT FOR TITLE ===== */
+.hero-title {
+  background:  #0e491e;
+  backdrop-filter: blur(100px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 3px solid white;
+  border-radius: 20px;
+  padding: 10px 40px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  display: inline-block;
+  animation: glassFloat 3s ease-in-out infinite;
+  margin-top: 0px;
+  text-align: center;
+  margin-left: auto;
+  margin-right: auto;
+  color: white;
+}
+
+@keyframes glassFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+/* ===== ADD SPACING ===== */
+.hero-section {
+  padding-top: 100px;
+  padding-bottom: 30px;
+  margin-bottom: 0px;
+  min-height: auto;
+  color:black;
+}
+
+.features-section {
+  padding-top: 10px;
+  padding-bottom: 60px;
+}
+
+/* ===== NAVBAR TOGGLER (BURGER MENU) ===== */
+.navbar-toggler {
+  border-color: #0e491e;
+}
+
+.navbar-toggler-icon {
+  background-image: url("https://i.pinimg.com/736x/77/a9/59/77a959d0af926db99f636778907a7e89.jpg");
+}
+
+.navbar-toggler:focus {
+  box-shadow: 0 0 0 0.25rem rgba(40, 167, 69, 0.25);
+}
+
+/* ===== SLIDER STYLES ===== */
+.features-slider-wrapper {
+  position: relative;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 40px;
+}
+
+.features-slider {
+  position: relative;
+  width: 100%;
+  height: 500px;
+  overflow: hidden;
+}
+
+.feature-slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  opacity: 0;
+  transform: translateX(100%);
+  transition: all 0.5s ease-in-out;
+}
+
+.feature-slide.active {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.feature-slide.prev {
+  transform: translateX(-100%);
+}
+
+/* ===== FEATURE IMAGES ===== */
+.feature-image {
+  width: 100%;
+  height: 250px;
+  border-radius: 15px;
+  overflow: hidden;
+  margin-top: 25px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+  position: relative;
+}
+
+.feature-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.feature-card:hover .feature-image img {
+  transform: scale(1.05);
+}
+
+.feature-image::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #0e491e;
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  color: white;
+  padding: 15px 30px;
+  font-size: 20px;
+  font-weight: bold;
+  text-align: center;
+  border-radius: 15px;
+  white-space: nowrap;
+  text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+.image-caption {
+  text-align: center;
+  margin-top: 15px;
+  font-size: 16px;
+  color: #555;
+  font-weight: 500;
+}
+
+/* ===== SLIDER DOTS ===== */
+.slider-dots {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.dot {
+  height: 15px;
+  width: 15px;
+  margin: 0 5px;
+  background-color: rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  display: inline-block;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+}
+
+.dot:hover {
+  background-color: rgba(255, 255, 255, 0.7);
+  transform: scale(1.2);
+}
+
+.dot.active {
+  background-color: #0e491e;
+  border-color: #0e491e;
+  transform: scale(1.3);
+}
+
+/* ===== SLIDER ARROWS ===== */
+.slider-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  color: white;
+  font-size: 24px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  z-index: 10;
+}
+
+.slider-arrow:hover {
+  background: rgba(255, 255, 255, 0.5);
+  transform: translateY(-50%) scale(1.1);
+}
+
+.slider-arrow.prev {
+  left: -25px;
+}
+
+.slider-arrow.next {
+  right: -25px;
+}
+
+/* ===== GLASSMORPHISM EFFECT FOR FEATURE CARDS ===== */
+.feature-card {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border-radius: 20px;
+  padding: 40px 50px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  transition: all 0.4s ease;
+  text-align: center;
+  height: 100%;
+  min-height: 400px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.feature-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 20px;
+  z-index: 1;
+  
+}
+
+.feature-content {
+  position: relative;
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 20px;
+  padding: 40px 30px;
+  max-width: 500px;
+  margin: 0 auto;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+.feature-card:hover .feature-content {
+  background: rgba(255, 255, 255, 1);
+  transform: translateY(-5px);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+}
+
+.feature-content .icon-box {
+  width: 80px;
+  height: 80px;
+  background: linear-gradient(135deg, #28a745, #20c997);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 15px;
+  transition: all 0.4s ease;
+  box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+  
+}
+
+.feature-card:hover .feature-content .icon-box {
+  transform: rotateY(360deg) scale(1.1);
+  box-shadow: 0 8px 25px #0e491e;
+}
+
+.feature-content .icon-box i {
+  font-size: 40px;
+  color: white;
+}
+
+.feature-content h5 {
+  font-size: 24px;
+  font-weight: bold;
+  color: #0e491e;
+  margin: 15px 0;
+}
+
+.feature-content h5 i {
+  margin-right: 8px;
+}
+
+.feature-content p {
+  font-size: 15px;
+  color: rgba(0, 0, 0, 0.7);
+  margin-bottom: 20px;
+  line-height: 1.6;
+}
+
+.feature-content .btn {
+  margin-top: 10px;
+  margin-bottom: 15px;
+}
+
+.feature-content .btn i {
+  margin-right: 8px;
+}
+
+.feature-label {
+  font-size: 14px;
+  color: rgba(0, 0, 0, 0.6);
+  font-weight: 600;
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+/* ===== GLASSMORPHISM FOR AGROFUSION BRAND ===== */
+.navbar-brand {
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 15px;
+  padding: 10px 20px;
+  transition: all 0.3s ease;
+}
+
+.navbar-brand:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(1.05);
+}
+
+  </style>
+</head>
+<body>
+
+  <!-- 🌾 Background Layer -->
+  <div class="page-bg"></div>
+
+
+
+<!-- 🌿 Hero Section -->
+<section class="hero-section text-center">
+  <div class="container">
+
+    <h1 class="hero-title fade-up">
+      Smart Crop Guidance for Better Farming
+    </h1>
+
+    <p class="hero-subtitle fade-up" >
+    
+      Empowering farmers with intelligent crop recommendations, weather insights,
+      disease detection, and government schemes.
+    </p>
+    
+
+    <div class="d-flex justify-content-center gap-1 flex-wrap fade-up">
+      <a href="/plant_guidance" class="btn btn-success btn-lg px-5">Get Started</a>
+      <a href="/schemes" class="btn btn-outline-success btn-lg px-5">View Schemes</a>
+    </div>
+  </div>
+</section>
+
+<!-- 🌾 Features -->
+<section class="container features-section">
+  <div class="features-slider-wrapper">
+    <div class="features-slider">
+      
+      <div class="feature-slide active">
+        <div class="feature-card" style="background-image: url('https://images.unsplash.com/photo-1574943320219-553eb213f72d?w=800&h=600&fit=crop');">
+          <div class="feature-content">
+            <div class="icon-box"><i class="bi bi-tree-fill"></i></div>
+            <h5><i class="bi bi-leaf"></i> Crop Guidance</h5>
+            <p>Personalized crop selection and cultivation tips based on soil & climate.</p>
+            <a href="/plant_guidance" class="btn btn-success btn-lg px-5">
+              <i class="bi bi-arrow-right-circle"></i> Explore Now
+            </a>
+            <div class="feature-label">Smart Farming Solutions</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="feature-slide">
+        <div class="feature-card" style="background-image: url('https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=800&h=600&fit=crop');">
+          <div class="feature-content">
+            <div class="icon-box"><i class="bi bi-file-earmark-text-fill"></i></div>
+            <h5><i class="bi bi-bank"></i> Government Schemes</h5>
+            <p>Explore subsidies, loans, and farmer support programs.</p>
+            <a href="/schemes" class="btn btn-success btn-lg px-5">
+              <i class="bi bi-arrow-right-circle"></i> Explore Now
+            </a>
+            <div class="feature-label">Financial Support for Farmers</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="feature-slide">
+        <div class="feature-card" style="background-image: url('https://i.pinimg.com/736x/7e/7b/6a/7e7b6ab817d8ecdea7ff19b5a5e0ace5.jpg');">
+          <div class="feature-content">
+            <div class="icon-box"><i class="bi bi-shield-fill-check"></i></div>
+            <h5><i class="bi bi-bug"></i> Disease Detection</h5>
+            <p>Upload leaf images and get instant AI-based diagnosis.</p>
+            <a href="/disease_detection" class="btn btn-success btn-lg px-5">
+              <i class="bi bi-arrow-right-circle"></i> Explore Now
+            </a>
+           
+          </div>
+        </div>
+      </div>
+
+      <div class="feature-slide">
+        <div class="feature-card" style="background-image: url('https://images.unsplash.com/photo-1592210454359-9043f067919b?w=800&h=600&fit=crop');">
+          <div class="feature-content">
+            <div class="icon-box"><i class="bi bi-cloud-sun-fill"></i></div>
+            <h5><i class="bi bi-thermometer-sun"></i> Weather Insights</h5>
+            <p>7-day forecasts with planting suitability indicators.</p>
+            <a href="/weather" class="btn btn-success btn-lg px-5">
+              <i class="bi bi-arrow-right-circle"></i> Explore Now
+            </a>
+            <div class="feature-label">Accurate Weather Forecasting</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Slider Navigation Dots -->
+    <div class="slider-dots">
+      <span class="dot active" onclick="goToSlide(0)"></span>
+      <span class="dot" onclick="goToSlide(1)"></span>
+      <span class="dot" onclick="goToSlide(2)"></span>
+      <span class="dot" onclick="goToSlide(3)"></span>
+    </div>
+
+    <!-- Slider Arrows -->
+    <button class="slider-arrow prev" onclick="changeSlide(-1)">
+      <i class="bi bi-chevron-left"></i>
+    </button>
+    <button class="slider-arrow next" onclick="changeSlide(1)">
+      <i class="bi bi-chevron-right"></i>
+    </button>
+  </div>
+</section>
+<!-- ===== UNIFIED FOOTER — paste into every page ===== -->
+<footer style="
+  background: white;
+  color: #e8e4dc;
+  font-family: 'DM Sans', sans-serif;
+  padding: 2rem;
+  text-align: center;
+  border-top: 5px solid #c8a96e;
+  border-bottom: 5px solid #c8a96e;
+  border-color:black;
+  border-radius:20px;
+
+">
+  <p style="font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem; color: black;">
+    Agroveda
+  </p>
+  <p style="font-size: 1.25rem; color: black; margin-bottom: 0.3rem;">
+    📞 <a href="tel:+11234567890" style="color: #888; text-decoration: none;">+1 (123) 456-7890</a>
+  </p>
+  <p style="font-size: 1.25rem; color:black; margin-bottom: 1rem;">
+    ✉️ <a href="mailto:hello@yoursite.com" style="color: #c8a96e; text-decoration: none;">agroveda123@gmail.com</a>
+  </p>
+  <p style="font-size: 1.25rem; color:black;">© 2025 Agroveda. All rights reserved.</p>
+</footer>
+<!-- ===== END FOOTER ===== -->
+
+<!-- 📊 Stats -->
+<!-- Stats section removed as per user request -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/main.js"></script>
+
+<!-- Animation Script -->
+<script>
+  // Simple scroll animation
+  document.addEventListener('DOMContentLoaded', function() {
+    const animatedElements = document.querySelectorAll('.fade-up, .zoom-in');
+    
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('animate');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.1
+    });
+
+    animatedElements.forEach(element => {
+      observer.observe(element);
+    });
+  });
+
+  // ===== SLIDER FUNCTIONALITY =====
+  let currentSlide = 0;
+  const slides = document.querySelectorAll('.feature-slide');
+  const dots = document.querySelectorAll('.dot');
+  let autoSlideInterval;
+
+  function showSlide(n) {
+    // Remove active class from all slides and dots
+    slides.forEach(slide => {
+      slide.classList.remove('active', 'prev');
+    });
+    dots.forEach(dot => {
+      dot.classList.remove('active');
+    });
+
+    // Handle slide wrapping
+    if (n >= slides.length) {
+      currentSlide = 0;
+    } else if (n < 0) {
+      currentSlide = slides.length - 1;
+    } else {
+      currentSlide = n;
+    }
+
+    // Add active class to current slide and dot
+    slides[currentSlide].classList.add('active');
+    dots[currentSlide].classList.add('active');
+  }
+
+  function changeSlide(direction) {
+    showSlide(currentSlide + direction);
+    resetAutoSlide();
+  }
+
+  function goToSlide(n) {
+    showSlide(n);
+    resetAutoSlide();
+  }
+
+  function autoSlide() {
+    currentSlide++;
+    showSlide(currentSlide);
+  }
+
+  function resetAutoSlide() {
+    clearInterval(autoSlideInterval);
+    autoSlideInterval = setInterval(autoSlide, 3000); // Auto slide every 3 seconds
+  }
+
+  // Start auto sliding when page loads
+  document.addEventListener('DOMContentLoaded', function() {
+    showSlide(0);
+    autoSlideInterval = setInterval(autoSlide, 3000); // Auto slide every 3 seconds (faster)
+  });
+
+  // Pause auto slide on hover
+  document.querySelector('.features-slider-wrapper').addEventListener('mouseenter', function() {
+    clearInterval(autoSlideInterval);
+  });
+</script>
+
+
+<script src="/agroveda-auth.js"></script>
+</body>
+</html>

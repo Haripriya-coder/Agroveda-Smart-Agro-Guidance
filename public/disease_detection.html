@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌾Agro Veda: Smart Agro Guidance</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+
+<!-- Custom CSS -->
+  <link rel="stylesheet" href="css/style.css">
+<style>
+   /* ===== Global Page Background ===== */
+.page-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+
+  /* 👇 Change this path to your image */
+  background-image: url("https://i.pinimg.com/1200x/03/31/a3/0331a3ddb8c5e744b2ec005c23ea9cbc.jpg");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  /* Blur + transparency */
+  filter: blur(0px);
+  opacity: 0.80;
+
+  z-index: -1;
+}
+/* ===== Navbar ===== */
+.custom-navbar {
+  background: rgba(255,255,255,0.88);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(0,0,0,0.08);
+}
+.custom-navbar .navbar-brand {
+  font-family: 'Playfair Display', serif;
+  color: var(--green-dark) !important;
+  font-size: 1.4rem;
+}
+
+  :root {
+    --green-dark: #1b4332;
+    --green-mid: #2d6a4f;
+    --green-light: #52b788;
+    --green-pale: #d8f3dc;
+    --accent: #f4a261;
+    --bg: #0d1f16;
+    --card: #122a1c;
+    --text: #e8f5e9;
+    --muted: #7daa8a;
+    --danger: #e76f51;
+    --radius: 18px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-image:
+      radial-gradient(ellipse at 10% 20%, rgba(45,106,79,0.25) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 80%, rgba(82,183,136,0.12) 0%, transparent 50%);
+  }
+
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.7rem 2rem;
+    border-bottom: 1px solid rgba(82,183,136,0.15);
+  }
+  .logo { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--green-light); display: flex; align-items: center; gap: .4rem; }
+  .badge-pill { background: rgba(82,183,136,0.15); border: 1px solid rgba(82,183,136,0.3); color: var(--green-light); padding: .2rem .7rem; border-radius: 50px; font-size: .75rem; font-weight: 600; }
+
+  .hero { text-align: center; padding: 6rem 3rem 0.8rem; animation: fadeUp .7s ease both; }
+  .hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(1.5rem, 4vw, 2.2rem); line-height: 1.2; margin-bottom: 0.5rem; }
+  .hero h1 span { color: var(--green-light); }
+  .hero p { color: var(--muted); font-size: .95rem; max-width: 480px; margin: auto; }
+
+  .container-main { max-width: 860px; margin: 1.2rem auto; padding: 0 1.5rem 0rem;flex: 1; width: 100%; }
+
+  .upload-card {
+    background: var(--card);
+    border: 1px solid rgba(82,183,136,0.2);
+    border-radius: var(--radius);
+    padding: 2rem;
+    animation: fadeUp .8s ease both .1s;
+  }
+  .upload-area { display: flex; gap: 1rem; align-items: stretch; }
+
+  .dropzone {
+    flex: 1; border: 2px dashed rgba(82,183,136,0.4);
+    border-radius: 14px; padding: 1.5rem 1rem;
+    text-align: center; cursor: pointer; transition: all .3s;
+    position: relative; background: rgba(82,183,136,0.03);
+    min-height: 160px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .dropzone:hover, .dropzone.dragover { border-color: var(--green-light); background: rgba(82,183,136,0.08); }
+  .dropzone input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .dropzone-icon { font-size: 2rem; margin-bottom: .5rem; display: block; }
+  .dropzone h3 { font-size: 1rem; margin-bottom: .3rem; }
+  .dropzone p { color: var(--muted); font-size: .8rem; }
+
+  .preview-wrap { display: none; width: 180px; flex-shrink: 0; border-radius: 14px; overflow: hidden; position: relative; height: 160px; }
+  .preview-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .preview-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(13,31,22,0.8) 0%, transparent 60%); display: flex; align-items: flex-end; padding: .6rem; }
+  .preview-name { font-size: .75rem; color: var(--green-pale); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .remove-btn { position: absolute; top: 6px; right: 6px; background: rgba(231,111,81,0.9); border: none; color: #fff; width: 26px; height: 26px; border-radius: 50%; font-size: .8rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform .2s; }
+  .remove-btn:hover { transform: scale(1.15); }
+
+  .analyze-btn {
+    width: 100%; margin-top: 1.4rem; padding: 1rem;
+    background: linear-gradient(135deg, var(--green-mid), var(--green-light));
+    border: none; border-radius: 12px; color: #fff;
+    font-size: 1rem; font-weight: 700; cursor: pointer;
+    letter-spacing: .02em; transition: all .3s;
+    display: flex; align-items: center; justify-content: center; gap: .6rem;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .analyze-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(82,183,136,0.35); }
+  .analyze-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+  .loading { display: none; text-align: center; padding: 2rem; animation: fadeUp .4s ease both; }
+  .spinner { width: 48px; height: 48px; border: 4px solid rgba(82,183,136,0.2); border-top-color: var(--green-light); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 1rem; }
+  .loading p { color: var(--muted); font-size: .95rem; }
+  .loading-dots::after { content: ''; animation: dots 1.5s steps(4, end) infinite; }
+  @keyframes dots { 0%,20%{content:''}30%,50%{content:'.'}60%,70%{content:'..'}80%,100%{content:'...'} }
+
+  /* ── RESULT CARD ── */
+  .result-card { display: none; margin-top: 1.5rem; background: var(--card); border: 1px solid rgba(82,183,136,0.25); border-radius: var(--radius); overflow: hidden; animation: fadeUp .5s ease both; }
+
+  .result-header { background: linear-gradient(135deg, var(--green-dark), var(--green-mid)); padding: 1.2rem 1.8rem; display: flex; align-items: center; gap: 1rem; }
+  .result-header .icon { font-size: 2rem; }
+  .result-header h2 { font-family: 'Playfair Display', serif; font-size: 1.3rem; }
+  .result-header p { color: rgba(255,255,255,0.7); font-size: .82rem; margin-top: .2rem; }
+
+  .result-body { padding: 1.5rem; }
+
+  .result-section { margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid rgba(82,183,136,0.12); }
+  .result-section:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+
+  .section-label { display: flex; align-items: center; gap: .5rem; font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--green-light); margin-bottom: .8rem; }
+  .section-label .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green-light); }
+
+  .disease-name { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--accent); margin-bottom: .5rem; }
+
+  .sev-badge { display: inline-block; padding: .25rem .85rem; border-radius: 50px; font-size: .78rem; font-weight: 700; margin-right: .4rem; margin-bottom: .3rem; }
+  .sev-critical { background: rgba(183,28,28,0.25); color: #ef5350; border: 1px solid rgba(183,28,28,0.5); }
+  .sev-high     { background: rgba(231,111,81,0.2);  color: #e76f51; border: 1px solid rgba(231,111,81,0.4); }
+  .sev-medium   { background: rgba(244,162,97,0.2);  color: #f4a261; border: 1px solid rgba(244,162,97,0.4); }
+  .sev-low      { background: rgba(82,183,136,0.2);  color: #52b788; border: 1px solid rgba(82,183,136,0.4); }
+  .sev-none     { background: rgba(82,183,136,0.2);  color: #52b788; border: 1px solid rgba(82,183,136,0.4); }
+
+  .result-text { color: #c8dfc8; line-height: 1.8; font-size: .93rem; }
+
+  /* Info grid */
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+  .info-item { background: rgba(82,183,136,0.05); border: 1px solid rgba(82,183,136,0.12); border-radius: 10px; padding: .7rem 1rem; }
+  .info-item .lbl { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--green-light); margin-bottom: .2rem; }
+  .info-item .val { font-size: .9rem; color: #c8dfc8; }
+
+  /* Severity tabs */
+  .sev-tabs { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .sev-tab {
+    padding: .3rem .9rem; border-radius: 50px; font-size: .8rem; font-weight: 600;
+    cursor: pointer; border: 1px solid rgba(82,183,136,0.25);
+    color: var(--muted); background: transparent; transition: all .2s; font-family: 'DM Sans', sans-serif;
+  }
+  .sev-tab.active { background: var(--green-mid); color: #fff; border-color: var(--green-light); }
+
+  /* Treatment table */
+  .treatment-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  .treatment-table th { background: rgba(45,106,79,0.5); color: var(--green-pale); font-weight: 600; padding: .55rem .8rem; text-align: left; font-size: .78rem; text-transform: uppercase; letter-spacing: .07em; }
+  .treatment-table td { padding: .6rem .8rem; color: #c8dfc8; border-bottom: 1px solid rgba(82,183,136,0.1); vertical-align: top; }
+  .treatment-table tr:last-child td { border-bottom: none; }
+  .treatment-table tr:hover td { background: rgba(82,183,136,0.05); }
+  .tag { display: inline-block; padding: .1rem .55rem; border-radius: 50px; font-size: .72rem; font-weight: 600; }
+  .tag-organic   { background: rgba(82,183,136,0.2);  color: #52b788; }
+  .tag-chemical  { background: rgba(244,162,97,0.2);  color: #f4a261; }
+  .tag-primary   { background: rgba(66,133,244,0.2);  color: #7ab4f5; }
+  .tag-secondary { background: rgba(156,39,176,0.2);  color: #ce93d8; }
+  .tag-preventive{ background: rgba(0,150,136,0.2);   color: #4db6ac; }
+
+  /* Organic cards */
+  .organic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .8rem; }
+  .organic-card { background: rgba(27,67,50,0.5); border: 1px solid rgba(82,183,136,0.2); border-radius: 12px; padding: 1rem; }
+  .organic-card .name { font-weight: 600; color: var(--green-pale); font-size: .9rem; margin-bottom: .3rem; }
+  .organic-card .type-tag { font-size: .72rem; color: var(--green-light); text-transform: uppercase; letter-spacing: .06em; margin-bottom: .5rem; }
+  .organic-card .desc { font-size: .83rem; color: var(--muted); line-height: 1.6; }
+  .organic-card .dosage { margin-top: .5rem; font-size: .8rem; color: #c8dfc8; }
+
+  /* Severity guide */
+  .sev-guide { display: none; }
+  .sev-guide.active { display: block; }
+  .sev-guide-box { background: rgba(82,183,136,0.04); border: 1px solid rgba(82,183,136,0.15); border-radius: 12px; padding: 1rem 1.2rem; }
+  .sev-row { display: flex; gap: .8rem; margin-bottom: .6rem; font-size: .88rem; }
+  .sev-row .lbl2 { color: var(--green-light); font-weight: 600; width: 110px; flex-shrink: 0; }
+  .sev-row .val2 { color: #c8dfc8; }
+  .action-box { background: rgba(244,162,97,0.08); border: 1px solid rgba(244,162,97,0.2); border-radius: 8px; padding: .7rem 1rem; margin-top: .6rem; color: var(--accent); font-size: .88rem; line-height: 1.7; }
+
+  /* Confidence bar */
+  .conf-bar-wrap { background: rgba(82,183,136,0.1); border-radius: 99px; height: 8px; margin-top: .4rem; overflow: hidden; }
+  .conf-bar { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--green-mid), var(--green-light)); transition: width .8s ease; }
+
+  /* TOP 5 */
+  .top5-list { display: flex; flex-direction: column; gap: .5rem; }
+  .top5-item { display: flex; align-items: center; gap: .8rem; font-size: .87rem; }
+  .top5-item .label { flex: 1; color: #c8dfc8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top5-item .pct { color: var(--green-light); font-weight: 600; width: 44px; text-align: right; font-size: .83rem; }
+  .top5-bar-bg { flex: 2; background: rgba(82,183,136,0.1); border-radius: 99px; height: 6px; overflow: hidden; }
+  .top5-bar-fill { height: 100%; border-radius: 99px; background: var(--green-mid); }
+
+  .reset-btn { width: 100%; margin-top: 1.2rem; padding: .8rem; background: transparent; border: 1px solid rgba(82,183,136,0.3); border-radius: 12px; color: var(--green-light); font-size: .95rem; font-weight: 600; cursor: pointer; transition: all .3s; font-family: 'DM Sans', sans-serif; }
+  .reset-btn:hover { background: rgba(82,183,136,0.1); border-color: var(--green-light); }
+
+  .error-box { display: none; margin-top: 1.2rem; background: rgba(231,111,81,0.1); border: 1px solid rgba(231,111,81,0.3); border-radius: 12px; padding: 1rem 1.3rem; color: #e76f51; font-size: .9rem; animation: fadeUp .4s ease both; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+
+  
+    <!-- 🌾 Background Layer -->
+  <div class="page-bg"></div>
+
+<!-- 🌱 Navigation -->
+<nav class="navbar navbar-expand-lg fixed-top custom-navbar">
+  <div class="container">
+   <!-- plant_guidance (CORRECT) — remove the emoji, match exactly -->
+    <a class="navbar-brand fw-bold" href="#">🌾Agroveda</a>
+    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto gap-3">
+        <li><a class="nav-link" href="/">Home</a></li>
+        <li><a class="nav-link" href="/plant_guidance">Plant Guidance</a></li>
+        <li><a class="nav-link" href="/schemes">Schemes</a></li>
+        <li><a class="nav-link" href="/disease_detection">Disease Detection</a></li>
+        <li><a class="nav-link" href="/weather">Weather</a></li>
+        <li><a class="btn btn-success /px-4" href="/login">Login</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1>Detect Crop <span>Diseases</span> Instantly with AI</h1>
+  <p>Upload a photo of your crop and get an instant diagnosis with full treatment plan.</p>
+</div>
+
+<div class="container-main">
+
+  <div class="upload-card" id="uploadCard">
+    <div class="upload-area">
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="fileInput" accept="image/*">
+        <span class="dropzone-icon">🌱</span>
+        <h3>Drop your crop image here</h3>
+        <p>or click to browse — JPG, PNG, WEBP supported</p>
+      </div>
+      <div class="preview-wrap" id="previewWrap">
+        <img id="previewImg" src="" alt="Preview">
+        <div class="preview-overlay">
+          <span class="preview-name" id="previewName"></span>
+        </div>
+        <button class="remove-btn" id="removeBtn" title="Remove image">✕</button>
+      </div>
+    </div>
+    <button class="analyze-btn" id="analyzeBtn" disabled>
+      🔬 Analyze Disease
+    </button>
+    <div class="error-box" id="errorBox"></div>
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <p>Analyzing your crop image<span class="loading-dots"></span></p>
+    <p style="font-size:.82rem;margin-top:.4rem;color:#5a7a60;">AI is scanning for diseases &amp; preparing treatment plan</p>
+  </div>
+
+  <!-- RESULT -->
+  <div class="result-card" id="resultCard">
+    <div class="result-header">
+      <span class="icon" id="resultIcon">🦠</span>
+      <div>
+        <h2 id="resultTitle">Analysis Complete</h2>
+        <p id="resultSubtitle">AI-powered diagnosis</p>
+      </div>
+    </div>
+    <div class="result-body" id="resultBody"></div>
+    <div style="padding: 0 1.5rem 1.5rem;">
+      <button class="reset-btn" id="resetBtn">🔄 Analyze Another Image</button>
+    </div>
+  </div>
+
+</div>
+<!-- ===== UNIFIED FOOTER — paste into every page ===== -->
+<footer style="
+  background: white;
+  color: #e8e4dc;
+  font-family: 'DM Sans', sans-serif;
+  padding: 2rem;
+  text-align: center;
+  border-top: 5px solid #c8a96e;
+  border-bottom: 5px solid #c8a96e;
+  border-color:black;
+  border-radius:20px;
+  margin-top: auto;
+">
+  <p style="font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem; color: black;">
+    Agroveda
+  </p>
+  <p style="font-size: 1.25rem; color: black; margin-bottom: 0.3rem;">
+    📞 <a href="tel:+11234567890" style="color: #888; text-decoration: none;">+1 (123) 456-7890</a>
+  </p>
+  <p style="font-size: 1.25rem; color:black; margin-bottom: 1rem;">
+    ✉️ <a href="mailto:hello@yoursite.com" style="color: #c8a96e; text-decoration: none;">agroveda123@gmail.com</a>
+  </p>
+  <p style="font-size: 1.25rem; color:black;">© 2025 Agroveda. All rights reserved.</p>
+</footer>
+<!-- ===== END FOOTER ===== -->
+
+
+<script>
+  const API_BASE = 'http://localhost:3000';
+
+  let selectedFile = null;
+  const dropzone    = document.getElementById('dropzone');
+  const fileInput   = document.getElementById('fileInput');
+  const previewWrap = document.getElementById('previewWrap');
+  const previewImg  = document.getElementById('previewImg');
+  const previewName = document.getElementById('previewName');
+  const removeBtn   = document.getElementById('removeBtn');
+  const analyzeBtn  = document.getElementById('analyzeBtn');
+  const loading     = document.getElementById('loading');
+  const resultCard  = document.getElementById('resultCard');
+  const errorBox    = document.getElementById('errorBox');
+  const uploadCard  = document.getElementById('uploadCard');
+
+  // ── Drag & drop ──────────────────────────────────────────
+  dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+  dropzone.addEventListener('drop', e => {
+    e.preventDefault(); dropzone.classList.remove('dragover');
+    const f = e.dataTransfer.files[0];
+    if (f && f.type.startsWith('image/')) handleFile(f);
+  });
+  fileInput.addEventListener('change', () => { if (fileInput.files[0]) handleFile(fileInput.files[0]); });
+
+  function handleFile(file) {
+    selectedFile = file;
+    const reader = new FileReader();
+    reader.onload = e => {
+      previewImg.src = e.target.result;
+      previewName.textContent = file.name;
+      previewWrap.style.display = 'block';
+      analyzeBtn.disabled = false;
+      hideError();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  removeBtn.addEventListener('click', resetUpload);
+  function resetUpload() {
+    selectedFile = null; fileInput.value = '';
+    previewWrap.style.display = 'none';
+    previewImg.src = '';
+    analyzeBtn.disabled = true;
+    hideError();
+  }
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    resultCard.style.display = 'none';
+    uploadCard.style.display = 'block';
+    resetUpload();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  function showError(msg) { errorBox.textContent = '⚠️ ' + msg; errorBox.style.display = 'block'; }
+  function hideError()    { errorBox.style.display = 'none'; }
+
+  // ── MAIN ANALYZE ─────────────────────────────────────────
+  analyzeBtn.addEventListener('click', analyzeImage);
+
+  async function analyzeImage() {
+    if (!selectedFile) return;
+
+    uploadCard.style.display = 'none';
+    resultCard.style.display = 'none';
+    loading.style.display    = 'block';
+    hideError();
+
+    const formData = new FormData();
+    formData.append('image', selectedFile);
+
+    try {
+      const res  = await fetch(`${API_BASE}/api/disease/predict`, { method: 'POST', body: formData });
+      const data = await res.json();
+      loading.style.display = 'none';
+
+      if (!res.ok || data.error) {
+        uploadCard.style.display = 'block';
+        showError(data.error || 'Prediction failed. Check disease_api.py is running.');
+        return;
+      }
+
+      showResult(data);
+    } catch (err) {
+      loading.style.display = 'none';
+      uploadCard.style.display = 'block';
+      showError('Cannot connect to server. Make sure disease_api.py is running on port 5001.');
+    }
+  }
+
+  // ── SEVERITY HELPERS ─────────────────────────────────────
+  const SEV_ORDER = ['low','medium','high','critical'];
+  function sevClass(s) { return 'sev-' + (s || 'low'); }
+  function sevLabel(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : 'Low'; }
+
+  // ── BUILD RESULT ─────────────────────────────────────────
+  function showResult(data) {
+    const p   = data.prediction  || {};
+    const d   = data.disease     || {};
+    const treatments = data.treatments || [];
+    const organic    = data.organic    || [];
+    const sevGuide   = data.severity_guide || [];
+    const top5       = data.top5 || [];
+
+    const isHealthy  = d.is_healthy == 1 || (p.disease_key && p.disease_key.endsWith('_healthy'));
+    const severity   = p.severity || 'low';
+    const confidence = p.confidence || 0;
+
+    // Header
+    document.getElementById('resultIcon').textContent    = isHealthy ? '✅' : '🦠';
+    document.getElementById('resultTitle').textContent   = d.disease_name || p.class_name || 'Analysis Complete';
+    document.getElementById('resultSubtitle').textContent = isHealthy
+      ? 'Your crop looks healthy! 🎉'
+      : `Detected in ${d.plant_name || 'plant'} — treatment plan ready`;
+
+    let html = '';
+
+    // ── 1. DIAGNOSIS OVERVIEW ────────────────────────────
+    html += `<div class="result-section">
+      <div class="section-label"><span class="dot"></span> Diagnosis</div>
+      <div class="disease-name">${d.disease_name || p.class_name || 'Unknown'}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.8rem;">
+        <span class="sev-badge ${sevClass(severity)}">Severity: ${sevLabel(severity)}</span>
+        ${d.spread_risk  ? `<span class="sev-badge ${sevClass(d.spread_risk)}"  >Spread Risk: ${sevLabel(d.spread_risk)}</span>` : ''}
+        ${d.economic_impact ? `<span class="sev-badge ${sevClass(d.economic_impact)}">Economic Impact: ${sevLabel(d.economic_impact)}</span>` : ''}
+      </div>
+      <div style="margin-bottom:.8rem;">
+        <div style="font-size:.82rem;color:var(--muted);margin-bottom:.3rem;">Model Confidence: <strong style="color:var(--green-light)">${confidence.toFixed(1)}%</strong></div>
+        <div class="conf-bar-wrap"><div class="conf-bar" style="width:${confidence}%"></div></div>
+      </div>
+      <div class="info-grid">
+        ${d.plant_name   ? `<div class="info-item"><div class="lbl">Plant</div><div class="val">🌿 ${d.plant_name}${d.plant_scientific ? ` <em style="font-size:.8rem;color:var(--muted)">(${d.plant_scientific})</em>` : ''}</div></div>` : ''}
+        ${d.affected_parts ? `<div class="info-item"><div class="lbl">Affected Parts</div><div class="val">${d.affected_parts}</div></div>` : ''}
+        ${d.season       ? `<div class="info-item"><div class="lbl">Season</div><div class="val">📅 ${d.season}</div></div>` : ''}
+        ${d.dataset_source ? `<div class="info-item"><div class="lbl">Dataset</div><div class="val">📊 ${d.dataset_source.replace(',','  +  ')}</div></div>` : ''}
+      </div>
+    </div>`;
+
+    // ── 2. PATHOGEN INFO ─────────────────────────────────
+    if (d.pathogen_name && !isHealthy) {
+      html += `<div class="result-section">
+        <div class="section-label"><span class="dot"></span> Pest / Pathogen</div>
+        <div class="info-grid">
+          <div class="info-item"><div class="lbl">Pathogen</div><div class="val">🦠 ${d.pathogen_name}</div></div>
+          <div class="info-item"><div class="lbl">Scientific Name</div><div class="val"><em>${d.pathogen_scientific || '—'}</em></div></div>
+          <div class="info-item"><div class="lbl">Type</div><div class="val">${capitalize(d.pathogen_type || '—')}</div></div>
+          ${d.spread_mode ? `<div class="info-item"><div class="lbl">How It Spreads</div><div class="val">${d.spread_mode}</div></div>` : ''}
+        </div>
+        ${d.favourable_conditions ? `<div style="margin-top:.7rem;padding:.7rem 1rem;background:rgba(231,111,81,0.07);border:1px solid rgba(231,111,81,0.2);border-radius:10px;font-size:.87rem;color:#c8dfc8;"><span style="color:#e76f51;font-weight:600;">⚠️ Favourable Conditions: </span>${d.favourable_conditions}</div>` : ''}
+      </div>`;
+    }
+
+    // ── 3. SYMPTOMS ──────────────────────────────────────
+    if (d.symptoms && !isHealthy) {
+      html += `<div class="result-section">
+        <div class="section-label"><span class="dot"></span> Symptoms</div>
+        <p class="result-text">${d.symptoms}</p>
+      </div>`;
+    }
+
+    // ── 4. SEVERITY GUIDE ────────────────────────────────
+    if (sevGuide.length && !isHealthy) {
+      const guideMap = {};
+      sevGuide.forEach(g => guideMap[g.severity_level] = g);
+      const availableSevs = SEV_ORDER.filter(s => guideMap[s]);
+      // Default active = detected severity or first available
+      const defaultSev = availableSevs.includes(severity) ? severity : availableSevs[0];
+
+      html += `<div class="result-section">
+        <div class="section-label"><span class="dot"></span> Severity Assessment Guide</div>
+        <div class="sev-tabs" id="sevTabs">
+          ${availableSevs.map(s => `
+            <button class="sev-tab${s===defaultSev?' active':''}" onclick="switchSevTab('${s}')">${sevLabel(s)}</button>
+          `).join('')}
+        </div>
+        ${availableSevs.map(s => {
+          const g = guideMap[s];
+          return `<div class="sev-guide${s===defaultSev?' active':''}" id="sevGuide_${s}">
+            <div class="sev-guide-box">
+              <div class="sev-row"><span class="lbl2">Visual Cues</span><span class="val2">${g.visual_cues || '—'}</span></div>
+              <div class="sev-row"><span class="lbl2">Affected Area</span><span class="val2">${g.affected_area_pct || '—'}</span></div>
+              <div class="sev-row"><span class="lbl2">Yield Loss Est.</span><span class="val2">${g.yield_loss_est || '—'}</span></div>
+              <div class="sev-row"><span class="lbl2">Urgency</span><span class="val2" style="color:var(--accent)">${g.urgency || '—'}</span></div>
+              ${g.action ? `<div class="action-box">💊 <strong>Recommended Action:</strong><br>${g.action}</div>` : ''}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`;
+    }
+
+    // ── 5. CHEMICAL TREATMENTS ───────────────────────────
+    if (treatments.length && !isHealthy) {
+      // Group by severity
+      const bySev = {};
+      treatments.forEach(t => {
+        if (!bySev[t.severity_level]) bySev[t.severity_level] = [];
+        bySev[t.severity_level].push(t);
+      });
+      const availTreatSevs = SEV_ORDER.filter(s => bySev[s]);
+      const defaultTreat   = availTreatSevs.includes(severity) ? severity : availTreatSevs[0];
+
+      html += `<div class="result-section">
+        <div class="section-label"><span class="dot"></span> Chemical Treatment Plan</div>
+        <div class="sev-tabs" id="treatTabs">
+          ${availTreatSevs.map(s => `
+            <button class="sev-tab${s===defaultTreat?' active':''}" onclick="switchTreatTab('${s}')">${sevLabel(s)}</button>
+          `).join('')}
+        </div>
+        ${availTreatSevs.map(s => {
+          const rows = bySev[s];
+          return `<div class="sev-guide${s===defaultTreat?' active':''}" id="treatGuide_${s}">
+            <div style="overflow-x:auto;">
+              <table class="treatment-table">
+                <thead>
+                  <tr>
+                    <th>Pesticide</th><th>Type</th><th>Dosage</th>
+                    <th>Frequency</th><th>Method</th><th>PHI</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows.map(t => `<tr>
+                    <td>
+                      <div style="font-weight:600;color:var(--green-pale)">${t.trade_name}</div>
+                      <div style="font-size:.78rem;color:var(--muted)">${t.chemical_name || ''}</div>
+                      <div style="margin-top:.2rem">
+                        <span class="tag ${t.is_organic ? 'tag-organic' : 'tag-chemical'}">${t.is_organic ? '🌿 Organic' : '🧪 Chemical'}</span>
+                        <span class="tag tag-${t.treatment_type}" style="margin-left:.3rem">${capitalize(t.treatment_type)}</span>
+                      </div>
+                    </td>
+                    <td>${capitalize(t.pesticide_type || '')}<br><span style="font-size:.78rem;color:var(--muted)">${capitalize(t.mode_of_action || '')}</span></td>
+                    <td style="white-space:nowrap"><strong>${t.dosage_amount || ''}</strong> ${t.dosage_unit || ''}<br><span style="font-size:.78rem;color:var(--muted)">${t.spray_volume || ''}</span></td>
+                    <td style="font-size:.85rem">${t.spray_frequency || '—'}</td>
+                    <td style="font-size:.85rem">${t.application_method || '—'}<br><span style="font-size:.78rem;color:var(--muted)">${t.application_timing || ''}</span></td>
+                    <td style="white-space:nowrap;font-size:.85rem">${t.pre_harvest_interval_days != null ? t.pre_harvest_interval_days + ' days' : '—'}</td>
+                  </tr>
+                  ${t.notes ? `<tr><td colspan="6" style="font-size:.8rem;color:var(--accent);padding-top:.1rem;padding-bottom:.6rem;">📌 ${t.notes}</td></tr>` : ''}
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`;
+    }
+
+    // ── 6. ORGANIC ALTERNATIVES ──────────────────────────
+    if (organic.length && !isHealthy) {
+      html += `<div class="result-section">
+        <div class="section-label"><span class="dot"></span> Organic / Cultural Alternatives</div>
+        <div class="organic-grid">
+          ${organic.map(o => `
+            <div class="organic-card">
+              <div class="name">🌿 ${o.method_name}</div>
+              <div class="type-tag">${capitalize((o.method_type||'').replace('_',' '))}</div>
+              <div class="desc">${o.description || ''}</div>
+              ${o.preparation ? `<div class="dosage" style="margin-top:.4rem;font-size:.8rem;color:var(--green-light)">📋 ${o.preparation}</div>` : ''}
+              ${o.dosage      ? `<div class="dosage">💊 ${o.dosage} — ${o.frequency || ''}</div>` : ''}
+              ${o.effectiveness ? `<div style="margin-top:.4rem"><span class="tag tag-organic">Effectiveness: ${capitalize(o.effectiveness)}</span></div>` : ''}
+              ${o.notes       ? `<div style="margin-top:.4rem;font-size:.78rem;color:var(--muted)">⚠️ ${o.notes}</div>` : ''}
+            </div>
+          `).join('')}
+        </div>
+      </div>`;
+    }
+
+    // ── 7. TOP 5 MODEL PREDICTIONS ───────────────────────
+    if (top5.length > 1) {
+      html += `<div class="result-section">
+        <div class="section-label"><span class="dot"></span> Top 5 Model Predictions</div>
+        <div class="top5-list">
+          ${top5.map((t,i) => `
+            <div class="top5-item">
+              <span style="color:var(--muted);font-size:.8rem;width:16px">#${i+1}</span>
+              <span class="label">${t.class.replace(/___/g,' › ').replace(/_/g,' ')}</span>
+              <div class="top5-bar-bg"><div class="top5-bar-fill" style="width:${t.confidence}%"></div></div>
+              <span class="pct">${t.confidence.toFixed(1)}%</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>`;
+    }
+
+    // ── HEALTHY SPECIAL ──────────────────────────────────
+    if (isHealthy) {
+      html += `<div class="result-section">
+        <div class="section-label"><span class="dot"></span> Health Status</div>
+        <p class="result-text" style="color:#52b788;font-size:1rem;">✅ Great news! Your <strong>${d.plant_name || 'plant'}</strong> appears to be healthy. No disease symptoms detected.</p>
+        <div style="margin-top:1rem;padding:1rem;background:rgba(82,183,136,0.07);border:1px solid rgba(82,183,136,0.2);border-radius:12px;">
+          <div class="section-label" style="margin-bottom:.5rem"><span class="dot"></span> Preventive Care Tips</div>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:.4rem;">
+            <li style="font-size:.9rem;color:#c8dfc8">🌿 Maintain proper spacing for air circulation</li>
+            <li style="font-size:.9rem;color:#c8dfc8">💧 Avoid overhead irrigation — use drip/furrow instead</li>
+            <li style="font-size:.9rem;color:#c8dfc8">🧹 Remove crop debris after harvest</li>
+            <li style="font-size:.9rem;color:#c8dfc8">🔄 Practice crop rotation every season</li>
+            <li style="font-size:.9rem;color:#c8dfc8">📊 Monitor weekly for early detection</li>
+          </ul>
+        </div>
+      </div>`;
+    }
+
+    document.getElementById('resultBody').innerHTML = html;
+    resultCard.style.display = 'block';
+    resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ── TAB SWITCHING ────────────────────────────────────────
+  function switchSevTab(sev) {
+    document.querySelectorAll('#sevTabs .sev-tab').forEach((btn, i) => {
+      const s = SEV_ORDER.filter(x => document.getElementById('sevGuide_' + x))[i];
+      btn.classList.toggle('active', btn.textContent.toLowerCase() === sev);
+    });
+    document.querySelectorAll('[id^="sevGuide_"]').forEach(el => {
+      el.classList.toggle('active', el.id === 'sevGuide_' + sev);
+    });
+  }
+  function switchTreatTab(sev) {
+    document.querySelectorAll('#treatTabs .sev-tab').forEach(btn => {
+      btn.classList.toggle('active', btn.textContent.toLowerCase() === sev);
+    });
+    document.querySelectorAll('[id^="treatGuide_"]').forEach(el => {
+      el.classList.toggle('active', el.id === 'treatGuide_' + sev);
+    });
+  }
+
+  function capitalize(s) {
+    if (!s) return '';
+    return s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, ' ');
+  }
+</script>
+<script>window.AV_PROTECTED = true;</script>
+<script src="/agroveda-auth.js"></script>
+</body>
+</html>

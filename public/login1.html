@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Login — AgroVeda</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--gd:#1a3d0a;--gm:#2d5c16;--gb:#4a8c22;--gold:#e8b84b;--cream:#faf6ef;--muted:#6b7c5a}
+body{font-family:'DM Sans',sans-serif;min-height:100vh;display:grid;grid-template-columns:1fr 1fr}
+.left{background:linear-gradient(160deg,var(--gd),var(--gm));display:flex;flex-direction:column;justify-content:center;padding:60px 52px;position:relative;overflow:hidden}
+.left::before{content:'🌾';position:absolute;font-size:18rem;opacity:.04;bottom:-40px;right:-40px;line-height:1}
+.back-link{position:absolute;top:24px;left:24px;color:rgba(255,255,255,.5);text-decoration:none;font-size:.82rem;display:flex;align-items:center;gap:5px}
+.back-link:hover{color:white}
+.left-logo{font-family:'Playfair Display',serif;font-size:1.4rem;color:white;font-weight:700;margin-bottom:48px}
+.left h2{font-family:'Playfair Display',serif;font-size:2.4rem;color:white;line-height:1.25;margin-bottom:18px;font-weight:700}
+.left h2 em{color:var(--gold);font-style:normal}
+.left p{color:rgba(255,255,255,.65);font-size:.95rem;line-height:1.7;font-weight:300;margin-bottom:40px}
+.feat{display:flex;flex-direction:column;gap:12px}
+.feat-item{display:flex;align-items:center;gap:12px;color:rgba(255,255,255,.8);font-size:.88rem}
+.feat-icon{width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.right{background:var(--cream);display:flex;align-items:center;justify-content:center;padding:40px 52px}
+.form-box{width:100%;max-width:380px}
+
+/* Role tabs — Farmer / Admin */
+.role-tabs{display:flex;background:#e8f0e0;border-radius:10px;padding:4px;margin-bottom:6px}
+.role-tab{flex:1;padding:9px;text-align:center;border-radius:8px;cursor:pointer;font-size:.88rem;font-weight:600;color:#6b7c5a;border:none;background:none;font-family:'DM Sans',sans-serif;transition:all .2s}
+.role-tab.active{background:white;color:var(--gd);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.role-hint{font-size:.75rem;color:#9aaa8a;text-align:center;margin-bottom:20px}
+
+/* Login / Signup inner tabs */
+.tabs{display:flex;background:#e8f0e0;border-radius:10px;padding:4px;margin-bottom:28px}
+.tab{flex:1;padding:9px;text-align:center;border-radius:8px;cursor:pointer;font-size:.88rem;font-weight:600;color:#6b7c5a;border:none;background:none;font-family:'DM Sans',sans-serif;transition:all .2s}
+.tab.active{background:white;color:var(--gd);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+
+.form{display:none}.form.active{display:block}
+.form-title{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--gd);margin-bottom:6px;font-weight:700}
+.form-sub{font-size:.85rem;color:#7a8c6a;margin-bottom:24px;font-weight:300}
+label{display:block;font-size:.76rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;margin-top:16px}
+input{width:100%;padding:12px 14px;border:1.5px solid #d5e8c0;border-radius:10px;font-size:.92rem;font-family:'DM Sans',sans-serif;background:white;transition:all .2s;color:var(--gd)}
+input:focus{outline:none;border-color:var(--gb);box-shadow:0 0 0 3px rgba(74,140,34,.1)}
+.btn{width:100%;margin-top:22px;padding:13px;background:linear-gradient(135deg,var(--gd),var(--gb));color:white;border:none;border-radius:10px;font-size:.95rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;box-shadow:0 4px 16px rgba(26,61,10,.25);transition:all .2s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 22px rgba(26,61,10,.35)}
+.btn-admin{background:linear-gradient(135deg,#1a237e,#3949ab)}
+.btn-admin:hover{box-shadow:0 6px 22px rgba(26,35,126,.35)}
+.msg{padding:11px 14px;border-radius:8px;margin-top:14px;font-size:.85rem;font-weight:500;display:none;text-align:center}
+.ok{background:#dcfce7;color:#166534}.er{background:#fee2e2;color:#991b1b}
+
+/* Admin panel styling */
+#adminPanel{display:none}
+#adminPanel .form-title{color:#1a237e}
+#adminPanel input{border-color:#c5cae9}
+#adminPanel input:focus{border-color:#3949ab;box-shadow:0 0 0 3px rgba(57,73,171,.1)}
+
+@media(max-width:768px){body{grid-template-columns:1fr}.left{display:none}.right{padding:40px 24px;min-height:100vh}}
+</style>
+</head>
+<body>
+<div class="left">
+  <a class="back-link" href="/">← Back to Home</a>
+  <div class="left-logo">🌾 AgroVeda</div>
+  <h2>Your Smart <em>Farming</em> Companion</h2>
+  <p>AI-powered tools for disease detection, crop advice, weather planning, and 45+ Tamil Nadu government schemes.</p>
+  <div class="feat">
+    <div class="feat-item"><div class="feat-icon">🤖</div> ML-powered scheme matching</div>
+    <div class="feat-item"><div class="feat-icon">🌿</div> Plant disease detection</div>
+    <div class="feat-item"><div class="feat-icon">🌤️</div> Smart crop advisor</div>
+    <div class="feat-item"><div class="feat-icon">🔒</div> Secure and completely free</div>
+  </div>
+</div>
+
+<div class="right">
+  <div class="form-box">
+
+    <!-- Role selector -->
+    <div class="role-tabs">
+      <button class="role-tab active" id="rolefarmer" onclick="switchRole('farmer')">👨‍🌾 Farmer</button>
+      <button class="role-tab" id="roleadmin" onclick="switchRole('admin')">📊 Admin</button>
+    </div>
+    <div class="role-hint" id="roleHint">Login or sign up as a farmer</div>
+
+    <!-- ── FARMER PANEL ── -->
+    <div id="farmerPanel">
+      <div class="tabs">
+        <button class="tab active" onclick="sw('login')">Login</button>
+        <button class="tab" onclick="sw('signup')">Sign Up</button>
+      </div>
+      <div class="form active" id="loginForm">
+        <div class="form-title">Welcome Back</div>
+        <div class="form-sub">Login to access schemes, weather and disease detection</div>
+        <label>Email</label><input type="email" id="lemail" placeholder="you@gmail.com">
+        <label>Password</label><input type="password" id="lpassword" placeholder="Your password">
+        <button type="button" class="btn" onclick="doLogin()">Login →</button>
+        <div class="msg" id="lmsg"></div>
+      </div>
+      <div class="form" id="signupForm">
+        <div class="form-title">Create Account</div>
+        <div class="form-sub">Free signup to get personalised recommendations</div>
+        <label>Full Name</label><input type="text" id="sname" placeholder="e.g. Rajan Kumar">
+        <label>Email</label><input type="email" id="semail" placeholder="you@gmail.com">
+        <label>Password</label><input type="password" id="spassword" placeholder="Create password">
+        <label>Confirm Password</label><input type="password" id="spassword2" placeholder="Re-enter password">
+        <button type="button" class="btn" onclick="doSignup()">Create Account →</button>
+        <div class="msg" id="smsg"></div>
+      </div>
+    </div>
+
+    <!-- ── ADMIN PANEL ── -->
+    <div id="adminPanel">
+      <div class="form-title" style="margin-bottom:6px">Admin Login</div>
+      <div class="form-sub" style="margin-bottom:24px">Only authorised administrators can access the dashboard</div>
+      <label>Admin Username</label><input type="text" id="auser" placeholder="admin username">
+      <label>Admin Password</label><input type="password" id="apass" placeholder="admin password">
+      <button type="button" class="btn btn-admin" onclick="doAdminLogin()">Access Dashboard →</button>
+      <div class="msg" id="amsg"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // Read redirect target from URL: /login?next=/schemes
+  const params   = new URLSearchParams(window.location.search);
+  const nextPage = params.get('next') || '/schemes';
+
+  // ── Role switch ──────────────────────────────────────────
+  function switchRole(role) {
+    const isFarmer = role === 'farmer';
+    document.getElementById('rolefarmer').classList.toggle('active', isFarmer);
+    document.getElementById('roleadmin').classList.toggle('active', !isFarmer);
+    document.getElementById('farmerPanel').style.display = isFarmer ? 'block' : 'none';
+    document.getElementById('adminPanel').style.display  = isFarmer ? 'none'  : 'block';
+    document.getElementById('roleHint').textContent = isFarmer
+      ? 'Login or sign up as a farmer'
+      : 'Admin-only access — one account';
+  }
+
+  // ── Farmer: Login / Signup tabs ──────────────────────────
+  function sw(t) {
+    document.querySelectorAll('.tab').forEach((b,i) =>
+      b.classList.toggle('active', i === (t==='login'?0:1)));
+    document.getElementById('loginForm').classList.toggle('active', t==='login');
+    document.getElementById('signupForm').classList.toggle('active', t==='signup');
+  }
+
+  function show(el, cls, txt) {
+    el.style.display='block'; el.className='msg '+cls; el.textContent=txt;
+  }
+
+  async function post(url, data) {
+    const r = await fetch(url, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(data)
+    });
+    return r.json();
+  }
+
+  // ── Farmer Login ─────────────────────────────────────────
+  async function doLogin() {
+    const msg   = document.getElementById('lmsg');
+    const email = document.getElementById('lemail').value.trim();
+    const pw    = document.getElementById('lpassword').value;
+    if (!email || !pw) { show(msg,'er','⚠️ Enter email and password'); return; }
+    const r = await post('/api/login', {email, password:pw});
+    if (r.success) window.location.href = nextPage;
+    else show(msg, 'er', '❌ ' + r.error);
+  }
+
+  // ── Farmer Signup ────────────────────────────────────────
+  async function doSignup() {
+    const msg  = document.getElementById('smsg');
+    const name = document.getElementById('sname').value.trim();
+    const email= document.getElementById('semail').value.trim();
+    const pw   = document.getElementById('spassword').value;
+    const pw2  = document.getElementById('spassword2').value;
+    if (!name||!email||!pw) { show(msg,'er','⚠️ All fields required'); return; }
+    if (pw !== pw2) { show(msg,'er','⚠️ Passwords do not match'); return; }
+    const r = await post('/api/signup', {name, email, password:pw});
+    if (r.success) {
+      show(msg,'ok','✅ Account created! Redirecting...');
+      setTimeout(() => window.location.href = nextPage, 1200);
+    } else show(msg, 'er', '❌ ' + r.error);
+  }
+
+  // ── Admin Login ──────────────────────────────────────────
+  async function doAdminLogin() {
+    const msg  = document.getElementById('amsg');
+    const user = document.getElementById('auser').value.trim();
+    const pass = document.getElementById('apass').value;
+    if (!user || !pass) { show(msg,'er','⚠️ Enter username and password'); return; }
+    const r = await post('/api/admin-login', {username:user, password:pass});
+    if (r.success) {
+      show(msg,'ok','✅ Access granted! Loading dashboard...');
+      setTimeout(() => window.location.href = '/admin', 900);
+    } else show(msg, 'er', '❌ ' + r.error);
+  }
+
+  // Enter key support
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const ap = document.getElementById('adminPanel');
+    if (ap.style.display === 'block') { doAdminLogin(); return; }
+    document.getElementById('loginForm').classList.contains('active') ? doLogin() : doSignup();
+  });
+</script>
+</body>
+</html>
