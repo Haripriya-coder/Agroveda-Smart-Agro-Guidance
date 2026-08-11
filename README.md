@@ -36,6 +36,8 @@ The front-end portion of the web application has been developed using **HTML, CS
 ### Admin Page
 <img width="1332" height="636" alt="admin page" src="https://github.com/user-attachments/assets/36f94b1d-b997-46db-96c2-2a7e4fad2f16" />
 
+### Overall Functionalities
+<img width="1131" height="1600" alt="WhatsApp Image 2026-08-11 at 5 58 17 PM" src="https://github.com/user-attachments/assets/8900437d-214c-47e7-ba63-736aeea13219" />
 
 
 
