@@ -7,10 +7,10 @@ Agro Veda is an AI-powered agricultural decision support platform designed for T
 ## Working of the Website
 The front-end portion of the web application has been developed using **HTML, CSS & JavaScript** while the backend portion has been developed using **Flask & SQL.**
 
-1.**Field Research**: Identified key farmer pain points across Tamil Nadu.
-2.**Full-Stack Architecture**: Built a 3-tier system using Flask,fastAPI, and MySQL
-3.**Data integration**: Automated pipelines for weather and soil APIs.
-4.**ML Models**: Achieved better crop prediction accuracy using Random Forest.
-5.**Computer Vision**:Integrated Vision Transformers for automated disease detection.
-6.**Smart Matching**: Developed a TF-IDF re-ranker for dynamic scheme matching
-7.**Edge Development**: Optimized for low-infrastucture rural environments.
+- **Field Research**: Identified key farmer pain points across Tamil Nadu.
+- **Full-Stack Architecture**: Built a 3-tier system using Flask,fastAPI, and MySQL
+- **Data integration**: Automated pipelines for weather and soil APIs.
+- **ML Models**: Achieved better crop prediction accuracy using Random Forest.
+- **Computer Vision**:Integrated Vision Transformers for automated disease detection.
+- **Smart Matching**: Developed a TF-IDF re-ranker for dynamic scheme matching
+- **Edge Development**: Optimized for low-infrastucture rural environments.
